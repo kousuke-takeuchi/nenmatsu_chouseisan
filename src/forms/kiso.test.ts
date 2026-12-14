@@ -47,3 +47,13 @@ describe('kisoSheets', () => {
     expect(bytes.length).toBeGreaterThan(10_000);
   });
 });
+
+describe('kisoSheets 様式に無い元号', () => {
+  it('令和生まれの配偶者でも止まらず、元号の印だけ省く', () => {
+    const a = fx.family();
+    a.spouse.birthDate = '2020-04-01';
+    const [sheet] = kisoSheets(a, summarize(a));
+    expect(sheet).toMatchObject({ 'spouse.birth.y': '2', 'spouse.birth.m': '4', 'spouse.birth.d': '1' });
+    expect(Object.keys(sheet!).filter((k) => k.startsWith('spouse.birth.era.'))).toEqual([]);
+  });
+});

@@ -1,6 +1,6 @@
 import type { Answers, PersonBase } from '../domain/types';
 import type { Summary } from '../domain/deductions';
-import { isValidDate, isValidMyNumber } from './validation';
+import { birthDateError, isValidMyNumber } from './validation';
 
 export type StepId =
   | 'intro' | 'company' | 'self' | 'income' | 'selfStatus' | 'spouse' | 'relatives'
@@ -20,7 +20,8 @@ const none = () => [];
 function person(a: Answers, p: PersonBase, who: string, needMyNumber: boolean): string[] {
   const e: string[] = [];
   if (!p.name.trim()) e.push(`${who}の氏名を入力してください`);
-  if (!isValidDate(p.birthDate)) e.push(`${who}の生年月日を入力してください`);
+  const birth = birthDateError(p.birthDate, who);
+  if (birth) e.push(birth);
   if (needMyNumber && a.options.includeMyNumber && p.myNumber && !isValidMyNumber(p.myNumber)) {
     e.push(`${who}のマイナンバーが正しくありません`);
   }
@@ -39,7 +40,8 @@ export const STEPS: Step[] = [
       const e: string[] = [];
       if (!a.self.name.trim()) e.push('氏名を入力してください');
       if (!a.self.kana.trim()) e.push('フリガナを入力してください');
-      if (!isValidDate(a.self.birthDate)) e.push('生年月日を入力してください');
+      const birth = birthDateError(a.self.birthDate, 'あなた');
+      if (birth) e.push(birth);
       if (!a.self.address.trim()) e.push('住所を入力してください');
       if (a.options.includeMyNumber && !isValidMyNumber(a.self.myNumber)) e.push('あなたのマイナンバーが正しくありません');
       return e;

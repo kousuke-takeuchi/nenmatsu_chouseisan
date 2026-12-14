@@ -33,4 +33,18 @@ describe('steps', () => {
     a.self.myNumber = '123456789010';
     expect(STEPS.find((s) => s.id === 'self')!.validate(a)).toContain('あなたのマイナンバーが正しくありません');
   });
+  it('本人・配偶者・親族の生年月日の範囲を検査する', () => {
+    const a = emptyAnswers();
+    const v = (id: string) => STEPS.find((s) => s.id === id)!.validate(a);
+    a.self.birthDate = '2030-01-01';
+    expect(v('self')).toContain('あなたの生年月日が範囲外です (1900年1月1日から2026年12月31日までの日付を入れてください)');
+    a.spouse.exists = true;
+    a.spouse.name = '山田 太郎';
+    a.spouse.birthDate = '1890-05-05';
+    expect(v('spouse').some((e) => e.startsWith('配偶者の生年月日が範囲外です'))).toBe(true);
+    a.spouse.birthDate = '2020-04-01';
+    expect(v('spouse')).toEqual([]);
+    a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2027-06-01' });
+    expect(v('relatives').some((e) => e.startsWith('一郎の生年月日が範囲外です'))).toBe(true);
+  });
 });

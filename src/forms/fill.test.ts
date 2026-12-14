@@ -32,6 +32,14 @@ describe('fill', () => {
     putDate(s, layout, 'b', '2004-01-02');
     expect(s).toEqual({ 'b.era.H': '○', 'b.y': '16', 'b.m': '1', 'b.d': '2' });
   });
+  it('putDate は layout に無い元号なら印だけ省き、年月日は書く', () => {
+    const s: Sheet = {};
+    putDate(s, layout, 'b', '2020-04-01');
+    expect(s).toEqual({ 'b.y': '2', 'b.m': '4', 'b.d': '1' });
+  });
+  it('putDate も年月日の欄が無い接頭辞なら例外 (綴り違いを見逃さない)', () => {
+    expect(() => putDate({}, layout, 'nope', '2004-01-02')).toThrow(/nope/);
+  });
   it('capacity は行数を数える', () => {
     expect(capacity(layout, 'row')).toBe(3);
     expect(capacity(layout, 'none')).toBe(0);

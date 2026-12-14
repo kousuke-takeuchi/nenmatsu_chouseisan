@@ -11,10 +11,15 @@ export function putYen(sheet: Sheet, layout: Layout, key: string, n: number): vo
   put(sheet, layout, key, n ? n.toLocaleString('ja-JP') : '');
 }
 
+/**
+ * 日付を元号の印と年・月・日に分けて書く。様式に無い元号 (例: 配偶者欄に令和) の日付は、
+ * PDF の作成を止めないよう元号の印だけ省き、年月日の数字は書く。入力の範囲は flow の検査ではじく
+ */
 export function putDate(sheet: Sheet, layout: Layout, prefix: string, date: string): void {
   const w = toWareki(date);
   if (!w) return;
-  put(sheet, layout, `${prefix}.era.${w.era}`, '○');
+  const eraKey = `${prefix}.era.${w.era}`;
+  if (eraKey in layout.fields) put(sheet, layout, eraKey, '○');
   put(sheet, layout, `${prefix}.y`, w.year);
   put(sheet, layout, `${prefix}.m`, w.month);
   put(sheet, layout, `${prefix}.d`, w.day);

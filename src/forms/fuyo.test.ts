@@ -181,3 +181,15 @@ describe('fuyoSheets 2027', () => {
     expect(bytes.length).toBeGreaterThan(10_000);
   });
 });
+
+describe('fuyoSheets 様式に無い元号', () => {
+  it('令和生まれの配偶者でも令和8年分・令和9年分とも止まらない', () => {
+    const a = fx.family();
+    a.spouse.birthDate = '2020-04-01';
+    for (const year of [2026, 2027] as const) {
+      const [sheet] = fuyoSheets(a, summarize(a), year);
+      expect(sheet).toMatchObject({ 'a.birth.y': '2', 'a.birth.m': '4', 'a.birth.d': '1' });
+      expect(Object.keys(sheet!).filter((k) => k.startsWith('a.birth.era.'))).toEqual([]);
+    }
+  });
+});
