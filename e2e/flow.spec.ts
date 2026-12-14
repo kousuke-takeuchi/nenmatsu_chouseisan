@@ -137,3 +137,76 @@ test('未来の生年月日は範囲外として知らせる', async ({ page }) 
   await next(page);
   await expect(page.getByText(/あなたの生年月日が範囲外です/)).toBeVisible();
 });
+
+/** 回答を localStorage に入れて読み直し、メニューから節を開く */
+async function seed(page: Page, answers: object) {
+  await page.goto('./');
+  await page.evaluate((a) => localStorage.setItem('nenmatsu-chouseisan/answers', JSON.stringify(a)), answers);
+  await page.reload();
+}
+async function openStep(page: Page, title: string, isMobile: boolean) {
+  if (isMobile) await page.getByLabel('メニュー').click();
+  await page.locator('.drawer-side').getByRole('button', { name: title, exact: true }).click();
+  await expect(heading(page, title)).toBeVisible();
+}
+
+const SEEDED = {
+  schemaVersion: 1,
+  taxYear: 2026,
+  // 会社名を空にして、未入力がある状態にする
+  company: { name: '', corporateNumber: '', address: '', taxOffice: '' },
+  self: { name: '山田 花子', kana: 'ヤマダ ハナコ', birthDate: '1985-05-05', address: '東京都千代田区千代田1-1', disability: 'general' },
+  income: { salaryRevenue: 5_000_000, otherIncome: 0 },
+  spouse: { exists: true, name: '山田 太郎', kana: 'ヤマダ タロウ', birthDate: '1984-01-10', cohabiting: true, nonResident: false, income: { salaryRevenue: 0, otherIncome: 0 } },
+  relatives: [
+    { id: 'c1', name: '山田 一郎', kana: 'ヤマダ イチロウ', relationKind: 'child', relationLabel: '長男', birthDate: '2016-04-01', cohabiting: true },
+    { id: 'b1', name: '山田 次郎', kana: 'ヤマダ ジロウ', relationKind: 'sibling', relationLabel: '弟', birthDate: '1985-01-10', cohabiting: false, address: '米国', nonResident: true },
+  ],
+  options: { isMainEmployer: true, includeMyNumber: false, submitFuyoR8: false },
+};
+
+test('未入力があっても 1 書類ずつは下書きとして作れ、手書きの案内と国外の親族の添付書類を出す', async ({ page, isMobile }) => {
+  await seed(page, SEEDED);
+  await openStep(page, '確認とダウンロード', isMobile);
+
+  await expect(page.getByText(/「会社」に未入力または誤りがあります/)).toBeVisible();
+  await expect(page.getByRole('button', { name: '選んだ書類をまとめてダウンロード' })).toBeDisabled();
+  await expect(page.getByText('未入力の項目があります。下書きとして作成します').first()).toBeVisible();
+  if (!isMobile) await expect(page.getByRole('button', { name: 'プレビュー' })).toBeEnabled();
+
+  await expect(page.getByRole('heading', { name: '印刷後に手書きするもの' })).toBeVisible();
+  await expect(page.getByText('障害者手帳の種類・交付年月日・等級などは、印刷後に手書きしてください')).toBeVisible();
+  await expect(
+    page.getByText('山田 次郎さんが留学・障害者・38万円以上の送金のどれに当たるかを、印刷後に扶養控除等申告書の欄に手書きしてください'),
+  ).toBeVisible();
+  await expect(page.getByText('親族関係書類', { exact: true })).toBeVisible();
+  await expect(page.getByText('送金関係書類 (38万円以上の送金をした場合など)')).toBeVisible();
+
+  const kiso = page.locator('.card-border', { hasText: '基礎控除申告書' });
+  const [download] = await Promise.all([page.waitForEvent('download'), kiso.getByRole('button', { name: 'この書類だけダウンロード' }).click()]);
+  expect(download.suggestedFilename()).toBe('年末調整_基礎控除申告書等_令和8年分.pdf');
+  const text = await pdfText(new Uint8Array(await readFile((await download.path())!)));
+  expect(text).toContain('山田花子');
+});
+
+test('夫婦で同じ子を扶養に入れない注意は、警告ではなくお知らせとして出す', async ({ page, isMobile }) => {
+  test.skip(isMobile, '控除のまとめが常に見える PC 幅で確かめる');
+  await seed(page, SEEDED);
+  const notice = page.locator('aside.hidden .alert-info', { hasText: '同じ子どもを夫婦の両方で扶養に入れることはできません' });
+  await expect(notice).toBeVisible();
+  await expect(page.locator('aside.hidden .alert-warning', { hasText: '同じ子どもを夫婦の両方' })).toHaveCount(0);
+});
+
+test('親族の「あなたとの関係」は未選択で始まり、選ぶまで次へ進めない', async ({ page, isMobile }) => {
+  await seed(page, { ...SEEDED, relatives: [] });
+  await openStep(page, '扶養する親族', isMobile);
+  await page.getByRole('button', { name: '親族を追加' }).click();
+  const dialog = page.getByRole('dialog');
+  const relation = dialog.locator('fieldset', { has: page.getByText('あなたとの関係', { exact: true }) }).locator('select');
+  await expect(relation).toHaveValue('');
+  await fill(page, '氏名', '山田 一郎', dialog);
+  await fill(page, '生年月日', '2016-04-01', dialog);
+  await dialog.getByRole('button', { name: '保存' }).click();
+  await next(page);
+  await expect(page.getByText('山田 一郎の「あなたとの関係」を選んでください')).toBeVisible();
+});

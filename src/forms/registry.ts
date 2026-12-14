@@ -2,6 +2,7 @@ import { KISO_LAYOUT, kisoSheets } from './kiso';
 import { HOKEN_LAYOUT, hokenSheets } from './hoken';
 import { FUYO_LAYOUTS, fuyoSheets } from './fuyo';
 import { STEPS } from '../flow/steps';
+import { DEPENDENT_CLASSES } from '../domain/relatives';
 import type { FormId, FormOutput, LoadAsset } from './types';
 import type { Answers } from '../domain/types';
 import type { Summary } from '../domain/deductions';
@@ -84,5 +85,41 @@ export function attachments(a: Answers): string[] {
   if (sb.dcCorporate > 0) out.push('企業型確定拠出年金の掛金払込証明書');
   if (sb.ideco > 0) out.push('個人型確定拠出年金 (iDeCo) の小規模企業共済等掛金払込証明書');
   if (sb.disabilityMutual > 0) out.push('心身障害者扶養共済の掛金払込証明書');
+  // 国外居住親族 (国外に住む配偶者を含む) の控除には、親族関係書類と送金関係書類が要る
+  if (a.relatives.some((r) => r.nonResident) || (a.spouse.exists && a.spouse.nonResident)) {
+    out.push('親族関係書類', '送金関係書類 (38万円以上の送金をした場合など)');
+  }
+  return out;
+}
+
+/** 非居住者で区分を年齢で決められない (留学・障害者・38万円以上の送金で決まる) 年齢の範囲 */
+const NON_RESIDENT_AGE_FROM = 30;
+const NON_RESIDENT_AGE_UNTIL = 70;
+
+/**
+ * 印刷後に手書きしてもらうものの案内。様式に欄はあるが、入力を受けていないもの。
+ * 欄に載る人だけを対象にする (載らない人の欄はそもそも書かない)
+ */
+export function handwritingNotes(a: Answers, s: Summary): string[] {
+  const out: string[] = [];
+  const livelihood = (name: string) => `${name}さんの『生計を一にする事実』(送金額など) は、印刷後に手書きしてください`;
+  // 配偶者控除等申告書 (と扶養控除等申告書の A 欄) に載る国外の配偶者
+  if (a.spouse.exists && a.spouse.nonResident && s.spouse?.kind) out.push(livelihood(a.spouse.name || '配偶者'));
+  a.relatives.forEach((r, i) => {
+    if (r.nonResident && s.relatives[i]!.cls === 'tokuteiShinzoku') out.push(livelihood(r.name || '親族'));
+  });
+
+  const disabled =
+    a.self.disability !== 'none' ||
+    (a.spouse.exists && a.spouse.disability !== 'none' && s.spouse?.sameLivelihood === true) ||
+    s.relatives.some((r) => r.disabilityDeduction > 0);
+  if (disabled) out.push('障害者手帳の種類・交付年月日・等級などは、印刷後に手書きしてください');
+
+  a.relatives.forEach((r, i) => {
+    const res = s.relatives[i]!;
+    if (r.nonResident && DEPENDENT_CLASSES.includes(res.cls) && res.age !== null && res.age >= NON_RESIDENT_AGE_FROM && res.age < NON_RESIDENT_AGE_UNTIL) {
+      out.push(`${r.name || '親族'}さんが留学・障害者・38万円以上の送金のどれに当たるかを、印刷後に扶養控除等申告書の欄に手書きしてください`);
+    }
+  });
   return out;
 }
