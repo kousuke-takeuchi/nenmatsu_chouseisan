@@ -67,7 +67,6 @@ export interface LifePolicy {
   period: string;
   holderName: string;
   beneficiaryName: string;
-  beneficiaryRelation: string;
   era: 'new' | 'old';
   category: 'general' | 'care' | 'pension';
   paid: Yen;
@@ -83,8 +82,8 @@ export interface EarthquakePolicy {
   holderName: string;
   /** 保険の目的 (例: 家屋) */
   object: string;
-  /** 所在地 */
-  location: string;
+  /** 家屋に居住又は家財を利用している者等の氏名 (空なら契約者と同じ) */
+  residentName: string;
   type: 'earthquake' | 'oldLongTerm';
   paid: Yen;
 }
@@ -96,7 +95,6 @@ export interface SocialInsurance {
   payee: string;
   /** 負担することになっている人の氏名 */
   burdenName: string;
-  burdenRelation: string;
   paid: Yen;
 }
 

@@ -34,7 +34,6 @@ const subtitle = (p: LifePolicy) => `${p.category === 'care' ? '' : p.era === 'n
           <TextField v-model="item.period" label="保険期間 (年金は支払期間)" placeholder="終身、20年 など" />
           <TextField v-model="item.holderName" label="保険等の契約者の氏名" />
           <TextField v-model="item.beneficiaryName" label="保険金等の受取人の氏名" />
-          <TextField v-model="item.beneficiaryRelation" label="受取人のあなたとの続柄" placeholder="本人、妻 など" />
           <DateField v-if="item.category === 'pension'" v-model="item.pensionStartDate" label="年金の支払開始日" />
           <YenField v-model="item.paid" label="今年支払った保険料の額" hint="証明書の「申告額」(12月まで払った場合の見込み額) を入力します。" />
         </div>

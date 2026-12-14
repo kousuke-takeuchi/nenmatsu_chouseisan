@@ -8,11 +8,11 @@ import type { LifePolicy, EarthquakePolicy } from './types';
 function life(over: Partial<LifePolicy>): LifePolicy {
   return {
     id: 'l', company: 'A生命', kind: '終身', period: '終身', holderName: '本人', beneficiaryName: '妻',
-    beneficiaryRelation: '妻', era: 'new', category: 'general', paid: 0, pensionStartDate: '', ...over,
+    era: 'new', category: 'general', paid: 0, pensionStartDate: '', ...over,
   };
 }
 function eq(over: Partial<EarthquakePolicy>): EarthquakePolicy {
-  return { id: 'e', company: 'B損保', kind: '地震', period: '1年', holderName: '本人', object: '家屋', location: '', type: 'earthquake', paid: 0, ...over };
+  return { id: 'e', company: 'B損保', kind: '地震', period: '1年', holderName: '本人', object: '家屋', residentName: '', type: 'earthquake', paid: 0, ...over };
 }
 
 describe('式', () => {

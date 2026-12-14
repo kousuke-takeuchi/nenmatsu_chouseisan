@@ -27,7 +27,7 @@ const subtitle = (p: EarthquakePolicy) => `${p.type === 'earthquake' ? '地震�
           <TextField v-model="item.period" label="保険期間" />
           <TextField v-model="item.holderName" label="保険等の契約者の氏名" />
           <TextField v-model="item.object" label="保険の対象" placeholder="家屋、家財 など" />
-          <TextField v-model="item.location" label="対象の所在地 (任意)" class="lg:col-span-2" />
+          <TextField v-model="item.residentName" label="家屋に住んでいる人・家財を使っている人の氏名" hint="契約者と同じなら空欄でかまいません" />
           <YenField v-model="item.paid" label="今年支払った保険料の額" />
         </div>
       </template>

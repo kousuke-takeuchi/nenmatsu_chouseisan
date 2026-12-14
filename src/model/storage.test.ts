@@ -49,6 +49,11 @@ describe('storage', () => {
     expect(r.answers.relatives[0]).toMatchObject({ id: 'x', name: 'a', birthDate: '', income: { salaryRevenue: 0, otherIncome: 0 } });
     expect(() => summarize(r.answers)).not.toThrow();
   });
+  it('地震保険の要素に residentName が無ければ空文字で補う', () => {
+    const r = parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2026, earthquakePolicies: [{ id: 'e', company: 'D損保', location: '東京都' }] }));
+    expect(r.ok && r.answers.earthquakePolicies[0]).toMatchObject({ company: 'D損保', residentName: '' });
+    expect(r.ok && r.answers.earthquakePolicies[0]).not.toHaveProperty('location');
+  });
   it('一覧の要素がオブジェクトでなければ拒否し、日本語で理由を示す', () => {
     const r = parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2026, relatives: [null] }));
     expect(r.ok).toBe(false);

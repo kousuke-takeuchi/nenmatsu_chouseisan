@@ -51,7 +51,7 @@ describe('summarize', () => {
 
   it('社会保険料と小規模企業共済等掛金は全額', () => {
     const a = base();
-    a.socialInsurances.push({ id: 's', kind: '国民年金保険料', payee: '日本年金機構', burdenName: '山田 花子', burdenRelation: '本人', paid: 210_000 });
+    a.socialInsurances.push({ id: 's', kind: '国民年金保険料', payee: '日本年金機構', burdenName: '山田 花子', paid: 210_000 });
     a.smallBusiness.ideco = 276_000;
     const s = summarize(a);
     expect(s.social).toBe(210_000);

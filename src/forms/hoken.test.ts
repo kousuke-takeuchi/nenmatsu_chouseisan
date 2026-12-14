@@ -29,6 +29,8 @@ describe('hokenSheets', () => {
       'life.pension.amount': '35,000',
       'life.total': '117,500',
       'eq.0.type.eq': '○',
+      'eq.0.resident': '山田 太郎',
+      'eq.1.resident': '山田 花子',
       'eq.1.type.old': '○',
       'eq.1.object': '（家財）',
       'eq.eqSum': '30,000',

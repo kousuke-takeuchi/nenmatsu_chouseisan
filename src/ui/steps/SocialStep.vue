@@ -21,7 +21,6 @@ const subtitle = (p: SocialInsurance) => `${p.burdenName} ${formatYen(p.paid)}`;
           <TextField v-model="item.kind" label="社会保険の種類" placeholder="国民年金保険料、国民健康保険税 など" />
           <TextField v-model="item.payee" label="保険料の支払先" placeholder="日本年金機構、〇〇市 など" />
           <TextField v-model="item.burdenName" label="負担することになっている人の氏名" />
-          <TextField v-model="item.burdenRelation" label="その人のあなたとの続柄" placeholder="本人、子 など" />
           <YenField v-model="item.paid" label="今年支払った保険料の額" hint="国民年金保険料は証明書の添付が必要です。" />
         </div>
       </template>

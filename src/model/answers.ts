@@ -38,15 +38,15 @@ export function newRelative(): Relative {
 
 export function newLifePolicy(): LifePolicy {
   return {
-    id: id(), company: '', kind: '', period: '', holderName: '', beneficiaryName: '', beneficiaryRelation: '',
+    id: id(), company: '', kind: '', period: '', holderName: '', beneficiaryName: '',
     era: 'new', category: 'general', paid: 0, pensionStartDate: '',
   };
 }
 
 export function newEarthquakePolicy(): EarthquakePolicy {
-  return { id: id(), company: '', kind: '', period: '', holderName: '', object: '', location: '', type: 'earthquake', paid: 0 };
+  return { id: id(), company: '', kind: '', period: '', holderName: '', object: '', residentName: '', type: 'earthquake', paid: 0 };
 }
 
 export function newSocialInsurance(): SocialInsurance {
-  return { id: id(), kind: '', payee: '', burdenName: '', burdenRelation: '本人', paid: 0 };
+  return { id: id(), kind: '', payee: '', burdenName: '', paid: 0 };
 }

@@ -55,6 +55,7 @@ function eqRow(sheet: Sheet, p: string, x: EarthquakePolicy): void {
   put(sheet, L, `${p}.object`, x.object ? `（${x.object}）` : '');
   put(sheet, L, `${p}.period`, x.period);
   put(sheet, L, `${p}.holder`, x.holderName);
+  put(sheet, L, `${p}.resident`, x.residentName || x.holderName);
   put(sheet, L, `${p}.type.${x.type === 'earthquake' ? 'eq' : 'old'}`, '○');
   putYen(sheet, L, `${p}.paid`, x.paid);
 }
