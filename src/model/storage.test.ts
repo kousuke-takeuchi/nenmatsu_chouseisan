@@ -69,4 +69,14 @@ describe('storage', () => {
   it('newRelative は毎回違う id', () => {
     expect(newRelative().id).not.toBe(newRelative().id);
   });
+  it('続柄が child の保存データはそのまま読め、続柄の無い古いデータは未選択として読む', () => {
+    const a = emptyAnswers();
+    a.relatives.push({ ...newRelative(), name: '一郎', relationKind: 'child' });
+    const r = parseAnswers(exportAnswers(a));
+    expect(r.ok && r.answers.relatives[0]!.relationKind).toBe('child');
+    const old = JSON.parse(exportAnswers(a));
+    delete old.relatives[0].relationKind;
+    const r2 = parseAnswers(JSON.stringify(old));
+    expect(r2.ok && r2.answers.relatives[0]!.relationKind).toBe('');
+  });
 });

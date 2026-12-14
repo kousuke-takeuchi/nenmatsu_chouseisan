@@ -47,4 +47,12 @@ describe('steps', () => {
     a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2027-06-01' });
     expect(v('relatives').some((e) => e.startsWith('一郎の生年月日が範囲外です'))).toBe(true);
   });
+  it('親族の「あなたとの関係」を選んでいなければ検査で止まる', () => {
+    const a = emptyAnswers();
+    const v = () => STEPS.find((s) => s.id === 'relatives')!.validate(a);
+    a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2016-04-01' });
+    expect(v()).toContain('一郎の「あなたとの関係」を選んでください');
+    a.relatives[0]!.relationKind = 'child';
+    expect(v()).toEqual([]);
+  });
 });

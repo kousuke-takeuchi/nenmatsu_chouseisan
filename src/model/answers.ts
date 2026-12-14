@@ -30,7 +30,7 @@ export function emptyAnswers(): Answers {
 
 export function newRelative(): Relative {
   return {
-    id: id(), name: '', kana: '', birthDate: '', myNumber: '', relationKind: 'child', relationLabel: '',
+    id: id(), name: '', kana: '', birthDate: '', myNumber: '', relationKind: '', relationLabel: '',
     cohabiting: true, address: '', nonResident: false, income: { salaryRevenue: 0, otherIncome: 0 },
     disability: 'none', changeNote: '',
   };

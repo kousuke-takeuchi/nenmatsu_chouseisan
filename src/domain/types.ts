@@ -48,7 +48,8 @@ export interface SpouseInfo extends PersonBase {
 
 export interface Relative extends PersonBase {
   id: string;
-  relationKind: RelationKind;
+  /** あなたとの関係。'' は未選択 (追加したばかり) */
+  relationKind: RelationKind | '';
   /** 申告書に書く続柄 (例: 長男、母) */
   relationLabel: string;
   cohabiting: boolean;

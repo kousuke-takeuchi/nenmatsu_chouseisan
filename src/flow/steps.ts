@@ -58,7 +58,13 @@ export const STEPS: Step[] = [
   },
   {
     id: 'relatives', section: '家族', title: '扶養する親族', visible: always,
-    validate: (a) => a.relatives.flatMap((r, i) => person(a, r, r.name || `${i + 1}人目の親族`, true)),
+    validate: (a) =>
+      a.relatives.flatMap((r, i) => {
+        const who = r.name || `${i + 1}人目の親族`;
+        const e = person(a, r, who, true);
+        if (!r.relationKind) e.push(`${who}の「あなたとの関係」を選んでください`);
+        return e;
+      }),
   },
   {
     id: 'fuyoR8', section: '家族', title: '令和8年分の扶養控除等申告書',

@@ -22,6 +22,8 @@ export interface Summary {
   /** 本人が申告する所得控除の参考合計 (会社の計算が正) */
   total: Yen;
   warnings: string[];
+  /** 控除額は変わらないが、確かめてほしいこと (情報表示) */
+  notices: string[];
   outOfScope: string[];
   suggestFuyoR8: boolean;
 }
@@ -89,8 +91,9 @@ export function summarize(a: Answers): Summary {
       warnings.push(`国外に住む${r.name || '親族'}さんは、留学・障害者・年38万円以上の送金のどれかに当たる場合だけ扶養控除の対象です。`);
     }
   });
+  const notices: string[] = [];
   if (a.spouse.exists && a.relatives.some((r) => r.relationKind === 'child')) {
-    warnings.push('同じ子どもを夫婦の両方で扶養に入れることはできません。配偶者の勤務先で扶養に入れていないか確認してください。');
+    notices.push('同じ子どもを夫婦の両方で扶養に入れることはできません。配偶者の勤務先で扶養に入れていないか確認してください。');
   }
 
   if (a.spouse.exists) {
@@ -111,14 +114,16 @@ export function summarize(a: Answers): Summary {
     outOfScope.push('この会社に扶養控除等申告書を出していない (乙欄) ため、この会社では年末調整を受けられません。');
   }
 
+  // 配偶者は年初の申告書にも 95万円以下の判定で載っているので、出し直しの理由にしない。
+  // 勧めるのは、異動のある親族か、扶養親族の判定が 58万円基準と 62万円基準で変わる親族がいるときだけ
   const inNewRange = (t: Yen) => t > R8.oldDependentIncomeLimit && t <= R8.dependentIncomeLimit;
-  const suggestFuyoR8 =
-    a.relatives.some((r, i) => r.changeNote.trim() !== '' || (DEPENDENT_CLASSES.includes(relatives[i]!.cls) && inNewRange(relatives[i]!.total))) ||
-    (a.spouse.exists && inNewRange(spouseTotal));
+  const suggestFuyoR8 = a.relatives.some(
+    (r, i) => r.changeNote.trim() !== '' || (DEPENDENT_CLASSES.includes(relatives[i]!.cls) && inNewRange(relatives[i]!.total)),
+  );
 
   return {
     self: { salaryIncome: salaryIncome(a.income.salaryRevenue), adjustment: adj, total: selfTotal, basic, kubun1: kubun1(selfTotal) },
     adjustment, spouse, relatives, selfPersonal, hasUnder23Dependent, life, earthquake, social, smallBusiness,
-    total, warnings, outOfScope, suggestFuyoR8,
+    total, warnings, notices, outOfScope, suggestFuyoR8,
   };
 }

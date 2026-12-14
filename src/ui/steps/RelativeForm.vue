@@ -14,7 +14,7 @@ const r = defineModel<Relative>({ required: true });
   <div class="grid gap-2 lg:grid-cols-2">
     <TextField v-model="r.name" label="氏名" />
     <TextField v-model="r.kana" label="フリガナ" />
-    <SelectField v-model="r.relationKind" label="あなたとの関係" :options="RELATION_OPTIONS" />
+    <SelectField v-model="r.relationKind" label="あなたとの関係" :options="RELATION_OPTIONS" placeholder="選んでください" />
     <TextField v-model="r.relationLabel" label="続柄 (申告書に書く表記)" placeholder="長男、二女、父 など" />
     <DateField v-model="r.birthDate" label="生年月日" />
     <TextField v-if="store.answers.options.includeMyNumber" v-model="r.myNumber" label="マイナンバー" inputmode="numeric" :maxlength="12" />

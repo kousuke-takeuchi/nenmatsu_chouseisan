@@ -86,6 +86,57 @@ describe('summarize', () => {
     expect(summarize(a).suggestFuyoR8).toBe(true);
   });
 
+  it('所得 58万円超 62万円以下の配偶者だけなら出し直しを勧めない (配偶者は 95万円以下の判定で載っている)', () => {
+    const a = base();
+    a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10', income: { salaryRevenue: 1_350_000, otherIncome: 0 } };
+    expect(summarize(a).spouse?.total).toBe(610_000);
+    expect(summarize(a).suggestFuyoR8).toBe(false);
+  });
+
+  it('配偶者と、判定が変わる親族の両方がいれば勧める', () => {
+    const a = base();
+    a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10', income: { salaryRevenue: 1_350_000, otherIncome: 0 } };
+    a.relatives.push({ ...newRelative(), name: '母', relationKind: 'parent', birthDate: '1960-01-10', income: { salaryRevenue: 1_350_000, otherIncome: 0 } });
+    expect(summarize(a).suggestFuyoR8).toBe(true);
+  });
+
+  it('所得 58万円以下の親族だけなら勧めない (年初の判定と変わらない)', () => {
+    const a = base();
+    a.relatives.push({ ...newRelative(), name: '母', relationKind: 'parent', birthDate: '1960-01-10', income: { salaryRevenue: 1_230_000, otherIncome: 0 } });
+    expect(summarize(a).suggestFuyoR8).toBe(false);
+  });
+
+  describe('お知らせ (notices)', () => {
+    const child = () => ({ ...newRelative(), name: '一郎', relationKind: 'child' as const, birthDate: '2016-04-01' });
+    const twice = '同じ子どもを夫婦の両方で扶養に入れることはできません';
+    it('配偶者と子がいれば、警告ではなくお知らせに出す', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10' };
+      a.relatives.push(child());
+      const s = summarize(a);
+      expect(s.notices.some((x) => x.includes(twice))).toBe(true);
+      expect(s.warnings.some((x) => x.includes(twice))).toBe(false);
+    });
+    it('配偶者がいなければ出さない', () => {
+      const a = base();
+      a.relatives.push(child());
+      expect(summarize(a).notices).toEqual([]);
+    });
+    it('子でない親族だけなら出さない', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10' };
+      a.relatives.push({ ...newRelative(), name: '母', relationKind: 'parent', birthDate: '1960-01-10' });
+      expect(summarize(a).notices).toEqual([]);
+    });
+    it('続柄を選んでいない親族 (追加したばかり) では出さない', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10' };
+      a.relatives.push({ ...newRelative(), name: '母', birthDate: '1960-01-10' });
+      expect(a.relatives[0]!.relationKind).toBe('');
+      expect(summarize(a).notices).toEqual([]);
+    });
+  });
+
   describe('所得金額調整控除の理由', () => {
     it('本人が特別障害者', () => {
       const a = base();

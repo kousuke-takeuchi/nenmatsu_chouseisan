@@ -22,8 +22,8 @@ export function family(): Answers {
   const a = common();
   a.spouse = { ...a.spouse, exists: true, name: '山田 太郎', kana: 'ヤマダ タロウ', birthDate: '1984-01-10', income: { salaryRevenue: 1_000_000, otherIncome: 0 } };
   a.relatives = [
-    { ...newRelative(), id: 'c1', name: '山田 一郎', kana: 'ヤマダ イチロウ', relationLabel: '長男', birthDate: '2009-04-01' },
-    { ...newRelative(), id: 'c2', name: '山田 二郎', kana: 'ヤマダ ジロウ', relationLabel: '二男', birthDate: '2016-04-01' },
+    { ...newRelative(), id: 'c1', name: '山田 一郎', kana: 'ヤマダ イチロウ', relationKind: 'child', relationLabel: '長男', birthDate: '2009-04-01' },
+    { ...newRelative(), id: 'c2', name: '山田 二郎', kana: 'ヤマダ ジロウ', relationKind: 'child', relationLabel: '二男', birthDate: '2016-04-01' },
   ];
   return a;
 }
@@ -32,7 +32,7 @@ export function highIncome(): Answers {
   const a = common();
   a.income.salaryRevenue = 9_500_000;
   a.spouse = { ...a.spouse, exists: true, name: '山田 太郎', kana: 'ヤマダ タロウ', birthDate: '1984-01-10', income: { salaryRevenue: 6_000_000, otherIncome: 0 } };
-  a.relatives = [{ ...newRelative(), id: 'c1', name: '山田 一郎', kana: 'ヤマダ イチロウ', relationLabel: '長男', birthDate: '2016-04-01' }];
+  a.relatives = [{ ...newRelative(), id: 'c1', name: '山田 一郎', kana: 'ヤマダ イチロウ', relationKind: 'child', relationLabel: '長男', birthDate: '2016-04-01' }];
   return a;
 }
 
@@ -40,7 +40,7 @@ export function student(): Answers {
   const a = common();
   a.relatives = [
     {
-      ...newRelative(), id: 's1', name: '山田 三郎', kana: 'ヤマダ サブロウ', relationLabel: '三男', birthDate: '2005-04-01',
+      ...newRelative(), id: 's1', name: '山田 三郎', kana: 'ヤマダ サブロウ', relationKind: 'child', relationLabel: '三男', birthDate: '2005-04-01',
       cohabiting: false, address: '京都府京都市左京区1-1', income: { salaryRevenue: 1_500_000, otherIncome: 0 },
     },
   ];

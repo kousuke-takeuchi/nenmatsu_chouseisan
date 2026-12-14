@@ -8,7 +8,7 @@ export type RelativeClass = 'nensho' | 'ippan' | 'tokutei' | 'rojin' | 'dokyoRos
 /** 扶養親族に当たる区分 (年少を含む) */
 export const DEPENDENT_CLASSES: readonly RelativeClass[] = ['nensho', 'ippan', 'tokutei', 'rojin', 'dokyoRoshin'];
 
-const LINEAL_ASCENDANTS: readonly RelationKind[] = ['parent', 'grandparent', 'spouseParent', 'spouseGrandparent'];
+const LINEAL_ASCENDANTS: readonly (RelationKind | '')[] = ['parent', 'grandparent', 'spouseParent', 'spouseGrandparent'];
 
 export interface RelativeResult {
   id: string;

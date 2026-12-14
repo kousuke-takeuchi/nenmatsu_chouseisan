@@ -43,6 +43,7 @@ const rows = computed(() => {
       </table>
       <div v-for="w in summary.outOfScope" :key="w" role="alert" class="alert alert-error text-sm">{{ w }}</div>
       <div v-for="w in summary.warnings" :key="w" role="alert" class="alert alert-warning text-sm">{{ w }}</div>
+      <div v-for="n in summary.notices" :key="n" role="status" class="alert alert-info alert-soft text-sm">{{ n }}</div>
       <p class="text-xs opacity-70">控除額は参考です。最終的な計算は会社が行います。国税庁「令和8年分 年末調整のしかた」に基づきます。</p>
     </div>
   </div>
