@@ -1,0 +1,88 @@
+import { describe, it, expect } from 'vitest';
+import { summarize } from './deductions';
+import { emptyAnswers, newRelative, newLifePolicy } from '../model/answers';
+import type { Answers } from './types';
+
+function base(): Answers {
+  const a = emptyAnswers();
+  a.self.name = '山田 花子';
+  a.self.birthDate = '1985-05-05';
+  a.income.salaryRevenue = 5_000_000;
+  return a;
+}
+
+describe('summarize', () => {
+  it('独身: 基礎控除だけ', () => {
+    const s = summarize(base());
+    expect(s.self).toMatchObject({ salaryIncome: 3_560_000, adjustment: 0, total: 3_560_000, basic: 1_040_000, kubun1: 'A' });
+    expect(s.spouse).toBeNull();
+    expect(s.total).toBe(1_040_000);
+    expect(s.outOfScope).toEqual([]);
+  });
+
+  it('配偶者と子2人', () => {
+    const a = base();
+    a.spouse = { ...a.spouse, exists: true, name: '山田 太郎', birthDate: '1984-01-10', income: { salaryRevenue: 1_000_000, otherIncome: 0 } };
+    a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2009-04-01' }); // 17歳 一般
+    a.relatives.push({ ...newRelative(), name: '二郎', birthDate: '2016-04-01' }); // 10歳 年少
+    const s = summarize(a);
+    expect(s.spouse).toMatchObject({ kind: 'deduction', amount: 380_000, total: 260_000 });
+    expect(s.relatives.map((r) => r.cls)).toEqual(['ippan', 'nensho']);
+    expect(s.hasUnder23Dependent).toBe(true);
+    expect(s.total).toBe(1_040_000 + 380_000 + 380_000);
+  });
+
+  it('高収入で23歳未満の子がいれば所得金額調整控除', () => {
+    const a = base();
+    a.income.salaryRevenue = 9_000_000;
+    a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2016-04-01' });
+    const s = summarize(a);
+    expect(s.adjustment).toEqual({ eligible: true, reason: 'under23', relativeId: a.relatives[0]!.id });
+    expect(s.self.adjustment).toBe(50_000);
+    expect(s.self.total).toBe(7_050_000 - 50_000);
+  });
+
+  it('生命保険は23歳未満の扶養親族がいると上限 6万円', () => {
+    const a = base();
+    a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2016-04-01' });
+    a.lifePolicies.push({ ...newLifePolicy(), paid: 200_000 });
+    expect(summarize(a).life.general.amount).toBe(60_000);
+  });
+
+  it('社会保険料と小規模企業共済等掛金は全額', () => {
+    const a = base();
+    a.socialInsurances.push({ id: 's', kind: '国民年金保険料', payee: '日本年金機構', burdenName: '山田 花子', burdenRelation: '本人', paid: 210_000 });
+    a.smallBusiness.ideco = 276_000;
+    const s = summarize(a);
+    expect(s.social).toBe(210_000);
+    expect(s.smallBusiness).toBe(276_000);
+  });
+
+  it('給与 2,000万円超と乙欄は対象外', () => {
+    const a = base();
+    a.income.salaryRevenue = 20_000_001;
+    a.options.isMainEmployer = false;
+    expect(summarize(a).outOfScope).toHaveLength(2);
+  });
+
+  it('本人 1,000万円超で配偶者がいれば警告', () => {
+    const a = base();
+    a.income.salaryRevenue = 13_000_000;
+    a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10' };
+    const s = summarize(a);
+    expect(s.spouse?.amount).toBe(0);
+    expect(s.warnings.some((w) => w.includes('1,000万円'))).toBe(true);
+  });
+
+  it('所得 58万円超 62万円以下の親族がいれば令和8年分の出し直しを勧める', () => {
+    const a = base();
+    a.relatives.push({ ...newRelative(), name: '母', relationKind: 'parent', birthDate: '1960-01-10', income: { salaryRevenue: 1_350_000, otherIncome: 0 } });
+    expect(summarize(a).suggestFuyoR8).toBe(true);
+  });
+
+  it('異動の記載がある親族がいれば令和8年分の出し直しを勧める', () => {
+    const a = base();
+    a.relatives.push({ ...newRelative(), name: '三郎', birthDate: '2026-05-01', changeNote: '令和8年5月1日 出生' });
+    expect(summarize(a).suggestFuyoR8).toBe(true);
+  });
+});
