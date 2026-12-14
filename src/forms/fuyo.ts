@@ -23,6 +23,9 @@ const SOURCE_SPOUSE_LIMIT = 950_000;
 const NON_RESIDENT_YOUNG = 30;
 const NON_RESIDENT_OLD = 70;
 
+/** 入力の changeNote は令和8年中の異動。「異動月日及び事由」は当年中の異動の欄なので、令和8年分にだけ書く */
+const CHANGE_NOTE_YEAR: FuyoYear = 2026;
+
 const B_CLASSES: readonly RelativeResult['cls'][] = ['ippan', 'tokutei', 'rojin', 'dokyoRoshin', 'tokuteiShinzoku'];
 
 interface Row {
@@ -43,12 +46,13 @@ export function fuyoSheets(a: Answers, s: Summary, year: FuyoYear): Sheet[] {
   const jCap = Math.max(1, capacity(L, 'jumin'));
   const count = Math.max(1, Math.ceil(bRows.length / bCap), Math.ceil(juminRows.length / jCap));
 
+  const withChange = year === CHANGE_NOTE_YEAR;
   const sheets: Sheet[] = [];
   for (let n = 0; n < count; n++) {
     const sheet: Sheet = {};
     header(sheet, L, a);
-    bRows.slice(n * bCap, (n + 1) * bCap).forEach((row, i) => bRow(sheet, L, a, row, `b.${i}`));
-    juminRows.slice(n * jCap, (n + 1) * jCap).forEach((row, i) => juminRow(sheet, L, a, row, `jumin.${i}`));
+    bRows.slice(n * bCap, (n + 1) * bCap).forEach((row, i) => bRow(sheet, L, a, row, `b.${i}`, withChange));
+    juminRows.slice(n * jCap, (n + 1) * jCap).forEach((row, i) => juminRow(sheet, L, a, row, `jumin.${i}`, withChange));
     if (n === 0) {
       spouseA(sheet, L, a, s);
       partC(sheet, L, a, s, rows);
@@ -58,10 +62,10 @@ export function fuyoSheets(a: Answers, s: Summary, year: FuyoYear): Sheet[] {
   return sheets;
 }
 
-/** 郵便番号は 7 桁なら 123-4567 の形にそろえる (様式の「－」の位置に合わせて 1 字ずつ書く) */
+/** 郵便番号は 7 桁なら上 3 桁と下 4 桁の間を空ける (様式に印字済みの「－」に重ねないため。1 字ずつ書く) */
 function postal(code: string): string {
   const digits = code.replace(/[^0-9]/g, '');
-  return digits.length === 7 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : code;
+  return digits.length === 7 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : code;
 }
 
 function header(sheet: Sheet, L: Layout, a: Answers): void {
@@ -93,7 +97,7 @@ function spouseA(sheet: Sheet, L: Layout, a: Answers, s: Summary): void {
   if (!sp.cohabiting) put(sheet, L, 'a.address', sp.address);
 }
 
-function bRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: string): void {
+function bRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: string, withChange: boolean): void {
   put(sheet, L, `${p}.kana`, r.kana);
   put(sheet, L, `${p}.name`, r.name);
   if (a.options.includeMyNumber) put(sheet, L, `${p}.myNumber`, r.myNumber);
@@ -110,10 +114,10 @@ function bRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: string): 
     put(sheet, L, `${p}.nonResident.age`, '✓');
   }
   if (!r.cohabiting) put(sheet, L, `${p}.address`, r.address);
-  put(sheet, L, `${p}.change`, r.changeNote);
+  if (withChange) put(sheet, L, `${p}.change`, r.changeNote);
 }
 
-function juminRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: string): void {
+function juminRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: string, withChange: boolean): void {
   put(sheet, L, `${p}.kana`, r.kana);
   put(sheet, L, `${p}.name`, r.name);
   if (a.options.includeMyNumber) put(sheet, L, `${p}.myNumber`, r.myNumber);
@@ -122,7 +126,7 @@ function juminRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: strin
   if (!r.cohabiting) put(sheet, L, `${p}.address`, r.address);
   if (r.nonResident) put(sheet, L, `${p}.nonResident`, '○');
   putYen(sheet, L, `${p}.total`, res.total);
-  put(sheet, L, `${p}.change`, r.changeNote);
+  if (withChange) put(sheet, L, `${p}.change`, r.changeNote);
 }
 
 const DISABILITY_LABEL: Record<Exclude<Disability, 'none'>, string> = { general: '障害者', special: '特別障害者' };
@@ -131,13 +135,13 @@ function partC(sheet: Sheet, L: Layout, a: Answers, s: Summary, rows: Row[]): vo
   const detail: string[] = [];
   const self = a.self.disability;
   if (self !== 'none') {
-    put(sheet, L, self === 'general' ? 'c.disabled.self' : 'c.special.self', '○');
+    put(sheet, L, self === 'general' ? 'c.disabled.self' : 'c.special.self', '✓');
     detail.push(`本人 ${DISABILITY_LABEL[self]}`);
   }
   const sp = a.spouse;
   if (sp.exists && s.spouse?.sameLivelihood && sp.disability !== 'none') {
     const key = sp.disability === 'general' ? 'c.disabled.spouse' : sp.cohabiting ? 'c.cohabSpecial.spouse' : 'c.special.spouse';
-    put(sheet, L, key, '○');
+    put(sheet, L, key, '✓');
     detail.push(`配偶者 ${DISABILITY_LABEL[sp.disability]}`);
   }
   const deps = rows.filter(({ res }) => res.disabilityDeduction > 0);

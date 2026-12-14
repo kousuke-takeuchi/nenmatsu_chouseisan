@@ -38,7 +38,7 @@ exports[`fuyoSheets 2026 > family の欄の値 (スナップショット) 1`] = 
     "self.kana": "ヤマダ ハナコ",
     "self.myNumber": "123456789018",
     "self.name": "山田 花子",
-    "self.postal": "100-0001",
+    "self.postal": "100 0001",
     "self.spouse.yes": "○",
   },
 ]

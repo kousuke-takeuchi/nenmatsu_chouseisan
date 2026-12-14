@@ -12,7 +12,7 @@ describe('fuyoSheets 2026', () => {
     const [sheet] = fuyoSheets(a, summarize(a), 2026);
     expect(sheet).toMatchObject({
       'self.name': '山田 花子',
-      'self.postal': '100-0001',
+      'self.postal': '100 0001',
       'self.spouse.yes': '○',
       'a.name': '山田 太郎',
       'a.total': '260,000',
@@ -65,12 +65,33 @@ describe('fuyoSheets 2026', () => {
     expect(sheet).toMatchObject({ 'b.0.nonResident.age': '✓', 'b.0.address': '米国' });
     expect(Object.keys(sheet!).filter((k) => k.startsWith('b.1.nonResident'))).toEqual([]);
   });
+  it('特定親族の合計所得がちょうど 100万円なら B 欄に入る', () => {
+    const a = fx.single();
+    a.relatives = [{ ...newRelative(), id: 'e', name: '学生', relationLabel: '長女', birthDate: '2005-04-01', income: { salaryRevenue: 0, otherIncome: 1_000_000 } }];
+    const [sheet] = fuyoSheets(a, summarize(a), 2026);
+    expect(sheet).toMatchObject({ 'b.0.name': '学生', 'b.0.tokuteiShinzoku': '✓', 'b.0.total': '1,000,000' });
+  });
+  it('非居住者で 70歳以上の親族は年齢の項目にチェック', () => {
+    const a = fx.single();
+    a.relatives = [{ ...newRelative(), id: 'o', name: '祖父', relationKind: 'parent', relationLabel: '祖父', birthDate: '1950-04-01', nonResident: true, cohabiting: false, address: '米国' }];
+    const [sheet] = fuyoSheets(a, summarize(a), 2026);
+    expect(sheet).toMatchObject({ 'b.0.name': '祖父', 'b.0.nonResident.age': '✓' });
+  });
+  it('異動の記載は令和8年分にだけ書く', () => {
+    const a = fx.family();
+    a.relatives[0]!.changeNote = '令和8年5月 同居';
+    const [s26] = fuyoSheets(a, summarize(a), 2026);
+    const [s27] = fuyoSheets(a, summarize(a), 2027);
+    expect(JSON.stringify(s26)).toContain('令和8年5月 同居');
+    expect(JSON.stringify(s27)).not.toContain('令和8年5月 同居');
+    expect(Object.keys(s27!).filter((k) => k.endsWith('.change'))).toEqual([]);
+  });
   it('障害者の欄', () => {
     const a = fx.single();
     a.self.disability = 'general';
     a.relatives = [{ ...newRelative(), id: 'd', name: '子', relationLabel: '長男', birthDate: '2000-04-01', disability: 'special' }];
     const [sheet] = fuyoSheets(a, summarize(a), 2026);
-    expect(sheet).toMatchObject({ 'c.disabled': '✓', 'c.disabled.self': '○', 'c.cohabSpecial.dependents': '1', 'c.detail': '本人 障害者、長男 特別障害者' });
+    expect(sheet).toMatchObject({ 'c.disabled': '✓', 'c.disabled.self': '✓', 'c.cohabSpecial.dependents': '1', 'c.detail': '本人 障害者、長男 特別障害者' });
   });
   it('寡婦・ひとり親・勤労学生はチェック', () => {
     const a = fx.single();
