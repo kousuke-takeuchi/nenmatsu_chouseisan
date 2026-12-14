@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { store, summary, goTo } from '../store';
-import { visibleSteps, type Step } from '../../flow/steps';
+import { visibleSteps, type Step, type StepId } from '../../flow/steps';
+
+const emit = defineEmits<{ picked: [] }>();
+
+function pick(id: StepId) {
+  goTo(id);
+  emit('picked');
+}
 
 const groups = computed(() => {
   const out: { section: string; steps: Step[] }[] = [];
@@ -20,7 +27,7 @@ const groups = computed(() => {
       <h2 class="menu-title">{{ g.section }}</h2>
       <ul>
         <li v-for="s in g.steps" :key="s.id">
-          <a :class="{ 'menu-active': store.current === s.id }" @click="goTo(s.id)">{{ s.title }}</a>
+          <button type="button" :class="{ 'menu-active': store.current === s.id }" @click="pick(s.id)">{{ s.title }}</button>
         </li>
       </ul>
     </li>

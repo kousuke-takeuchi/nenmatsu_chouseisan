@@ -5,7 +5,8 @@ const model = defineModel<number>({ required: true });
 const text = computed({
   get: () => (model.value ? model.value.toLocaleString('ja-JP') : ''),
   set: (v: string) => {
-    const digits = v.replace(/[^\d]/g, '');
+    const half = v.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+    const digits = half.replace(/[^\d]/g, '');
     model.value = digits ? Number(digits) : 0;
   },
 });

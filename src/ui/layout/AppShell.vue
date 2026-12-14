@@ -13,6 +13,15 @@ const steps = computed(() => visibleSteps(store.answers, summary.value));
 const index = computed(() => steps.value.findIndex((s) => s.id === store.current));
 const importError = ref('');
 const fileInput = ref<HTMLInputElement | null>(null);
+const drawer = ref<HTMLInputElement | null>(null);
+
+function closeDrawer() {
+  if (drawer.value) drawer.value.checked = false;
+}
+
+function closeDropdown() {
+  (document.activeElement as HTMLElement | null)?.blur();
+}
 
 function download() {
   const blob = new Blob([exportAnswers(store.answers)], { type: 'application/json' });
@@ -44,7 +53,7 @@ function onReset() {
 
 <template>
   <div class="drawer lg:drawer-open">
-    <input id="nav-drawer" type="checkbox" class="drawer-toggle" />
+    <input id="nav-drawer" ref="drawer" type="checkbox" class="drawer-toggle" />
     <div class="drawer-content flex flex-col min-h-screen bg-base-200">
       <header class="navbar bg-base-100 shadow-sm sticky top-0 z-20">
         <label for="nav-drawer" class="btn btn-ghost lg:hidden" aria-label="メニュー">&#9776;</label>
@@ -52,9 +61,9 @@ function onReset() {
         <div class="dropdown dropdown-end">
           <div tabindex="0" role="button" class="btn btn-ghost btn-sm">データ</div>
           <ul tabindex="0" class="menu dropdown-content bg-base-100 rounded-box z-30 w-56 p-2 shadow">
-            <li><a @click="download">JSON に書き出す</a></li>
-            <li><a @click="fileInput?.click()">JSON を読み込む</a></li>
-            <li><a @click="onReset">最初からやり直す</a></li>
+            <li><button type="button" @click="download(); closeDropdown()">JSON に書き出す</button></li>
+            <li><button type="button" @click="fileInput?.click(); closeDropdown()">JSON を読み込む</button></li>
+            <li><button type="button" @click="closeDropdown(); onReset()">最初からやり直す</button></li>
           </ul>
         </div>
         <input ref="fileInput" type="file" accept="application/json,.json" class="hidden" @change="onImport" />
@@ -104,7 +113,7 @@ function onReset() {
     </div>
     <div class="drawer-side z-30">
       <label for="nav-drawer" aria-label="閉じる" class="drawer-overlay"></label>
-      <nav class="bg-base-100 min-h-full w-64 pt-4"><StepMenu /></nav>
+      <nav class="bg-base-100 min-h-full w-64 pt-4"><StepMenu @picked="closeDrawer" /></nav>
     </div>
   </div>
 </template>
