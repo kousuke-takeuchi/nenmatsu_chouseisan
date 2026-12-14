@@ -4,12 +4,12 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { decryptedLoadAsset } from './decrypted-asset';
+import { nodeLoadAsset } from '../src/forms/testAssets';
 
 const path = process.argv[2];
 if (!path) throw new Error('様式のパスを指定してください (例: templates/2026bun_01.pdf)');
 const name = basename(path, '.pdf');
-const doc = await PDFDocument.load(await decryptedLoadAsset(path), { ignoreEncryption: true });
+const doc = await PDFDocument.load(await nodeLoadAsset(path));
 const font = await doc.embedFont(StandardFonts.Helvetica);
 const light = rgb(0.2, 0.6, 1);
 const label = { size: 6, font, color: rgb(0, 0.3, 0.8) };

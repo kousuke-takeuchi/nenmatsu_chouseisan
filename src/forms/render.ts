@@ -41,7 +41,7 @@ export async function renderForms(outputs: FormOutput[], loadAsset: LoadAsset, o
   doc.registerFontkit(fontkit);
   const font = await doc.embedFont(await loadAsset(FONT_PATH), { subset: true });
   for (const out of outputs) {
-    const tpl = await PDFDocument.load(await loadAsset(out.layout.template), { ignoreEncryption: true });
+    const tpl = await PDFDocument.load(await loadAsset(out.layout.template));
     const indices = tpl.getPageIndices();
     for (const sheet of out.sheets) {
       const pages = await doc.copyPages(tpl, indices);

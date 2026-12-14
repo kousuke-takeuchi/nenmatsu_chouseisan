@@ -1,8 +1,18 @@
 import { describe, it, expect } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { PDFDocument } from 'pdf-lib';
 import { renderForms } from './render';
 import { nodeLoadAsset } from './testAssets';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { Layout } from './types';
+
+const PDFJS = fileURLToPath(new URL('../../node_modules/pdfjs-dist/', import.meta.url));
+
+async function pageText(bytes: Uint8Array, pageNo: number): Promise<string> {
+  const doc = await getDocument({ data: bytes, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/' }).promise;
+  const tc = await (await doc.getPage(pageNo)).getTextContent();
+  return tc.items.map((it) => ('str' in it ? it.str : '')).join('');
+}
 
 const layout: Layout = {
   template: 'templates/2026bun_04.pdf',
@@ -14,7 +24,7 @@ const layout: Layout = {
 
 describe('renderForms', () => {
   it('様式のページを枚数分コピーして書き込む', async () => {
-    const tpl = await PDFDocument.load(await nodeLoadAsset(layout.template), { ignoreEncryption: true });
+    const tpl = await PDFDocument.load(await nodeLoadAsset(layout.template));
     const bytes = await renderForms(
       [{ formId: 'hoken', layout, sheets: [{ name: '山田 花子', num: '123456789018' }, { name: '二枚目' }] }],
       nodeLoadAsset,
@@ -35,5 +45,22 @@ describe('renderForms', () => {
     const bytes = await renderForms([{ formId: 'hoken', layout: noted, sheets: [{}] }], nodeLoadAsset);
     expect(bytes.length).toBeGreaterThan(plain.length);
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(2);
+  });
+
+  it.each(['2026bun_01', '2026bun_04', '2026bun_06', '2027bun_01'])('様式 %s は暗号なしで読めて 2 ページ', async (name) => {
+    const tpl = await PDFDocument.load(await nodeLoadAsset(`templates/${name}.pdf`));
+    expect(tpl.getPageCount()).toBe(2);
+  });
+  it('書き込んだ出力を pdfjs で読み直すと、書いた文字と注記と様式の元の文字が取れる', async () => {
+    const onPage: Layout = {
+      template: 'templates/2026bun_04.pdf',
+      fields: { name: { page: 0, x: 100, y: 500, w: 120, size: 9 } },
+      footnote: { text: '国税庁の様式 (https://example.invalid/) を加工して作成' },
+    };
+    const bytes = await renderForms([{ formId: 'kiso', layout: onPage, sheets: [{ name: '山田 花子' }] }], nodeLoadAsset);
+    const text = await pageText(bytes, 1);
+    expect(text).toContain('山田 花子');
+    expect(text).toContain('国税庁の様式');
+    expect(text).toContain('の金額の合計額');
   });
 });
