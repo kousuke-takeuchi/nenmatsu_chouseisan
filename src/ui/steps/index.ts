@@ -5,6 +5,9 @@ import CompanyStep from './CompanyStep.vue';
 import SelfStep from './SelfStep.vue';
 import IncomeStep from './IncomeStep.vue';
 import SelfStatusStep from './SelfStatusStep.vue';
+import SpouseStep from './SpouseStep.vue';
+import RelativesStep from './RelativesStep.vue';
+import FuyoR8Step from './FuyoR8Step.vue';
 import PlaceholderStep from './PlaceholderStep.vue';
 
 export const STEP_COMPONENTS: Record<StepId, Component> = {
@@ -13,9 +16,9 @@ export const STEP_COMPONENTS: Record<StepId, Component> = {
   self: SelfStep,
   income: IncomeStep,
   selfStatus: SelfStatusStep,
-  spouse: PlaceholderStep,
-  relatives: PlaceholderStep,
-  fuyoR8: PlaceholderStep,
+  spouse: SpouseStep,
+  relatives: RelativesStep,
+  fuyoR8: FuyoR8Step,
   life: PlaceholderStep,
   earthquake: PlaceholderStep,
   social: PlaceholderStep,
