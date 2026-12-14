@@ -11,7 +11,7 @@ import FuyoR8Step from './FuyoR8Step.vue';
 import LifeStep from './LifeStep.vue';
 import EarthquakeStep from './EarthquakeStep.vue';
 import SocialStep from './SocialStep.vue';
-import PlaceholderStep from './PlaceholderStep.vue';
+import ReviewStep from './ReviewStep.vue';
 
 export const STEP_COMPONENTS: Record<StepId, Component> = {
   intro: IntroStep,
@@ -25,5 +25,5 @@ export const STEP_COMPONENTS: Record<StepId, Component> = {
   life: LifeStep,
   earthquake: EarthquakeStep,
   social: SocialStep,
-  review: PlaceholderStep,
+  review: ReviewStep,
 };
