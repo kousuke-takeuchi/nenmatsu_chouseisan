@@ -28,5 +28,11 @@ https://kousuke-takeuchi.github.io/nenmatsu_chouseisan/
 
 ## 出典とライセンス
 
-- 様式 PDF: 国税庁ホームページ (https://www.nta.go.jp/) の様式を加工したものです。原本は暗号化され文字を重ねられないため、Ghostscript で暗号を外して書き直した複製を `public/templates/` に置いています (見た目は変えていません)。取得元の URL・取得日・加工の手順は `public/templates/SOURCES.md` にあります。本アプリは国税庁が作成したものではありません。
+- 様式 PDF: 次の国税庁の様式を加工したものです。
+  - 「令和8年分 給与所得者の扶養控除等(異動)申告書」(国税庁) (https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_01.pdf) を加工して作成
+  - 「令和9年分 給与所得者の扶養控除等(異動)申告書」(国税庁) (https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2027bun_01.pdf) を加工して作成
+  - 「令和8年分 給与所得者の基礎控除申告書 兼 給与所得者の配偶者控除等申告書 兼 給与所得者の特定親族特別控除申告書 兼 所得金額調整控除申告書」(国税庁) (https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_06.pdf) を加工して作成
+  - 「令和8年分 給与所得者の保険料控除申告書」(国税庁) (https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_04.pdf) を加工して作成
+
+  原本は暗号化され文字を重ねられないため、Ghostscript で暗号を外して書き直した複製を `public/templates/` に置いています (見た目は変えていません)。取得元の URL・取得日・加工の手順は `public/templates/SOURCES.md` にあります。本アプリは国税庁が作成したものではありません。
 - フォント: IPAex ゴシック (IPA フォントライセンス v1.0)。`public/fonts/` にライセンス全文 (`IPA_Font_License_Agreement_v1.0.txt`) を同梱しています。

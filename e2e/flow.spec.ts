@@ -114,3 +114,26 @@ test('PC 幅では節の一覧と控除のまとめが並ぶ', async ({ page, is
   await expect(page.locator('aside.hidden').getByText('控除のまとめ (参考)')).toBeVisible();
   await expect(page.locator('.drawer-side').getByText('基本情報', { exact: true })).toBeVisible();
 });
+
+test('フッターに 4 様式の出典を記載例の形で出し、横にはみ出さない', async ({ page }) => {
+  await page.goto('./');
+  const footer = page.locator('footer');
+  for (const f of ['2026bun_01', '2027bun_01', '2026bun_06', '2026bun_04']) {
+    const url = `https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/${f}.pdf`;
+    await expect(footer.getByRole('link', { name: url })).toHaveAttribute('href', url);
+  }
+  await expect(footer.getByText('「令和8年分 給与所得者の保険料控除申告書」(国税庁)')).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('未来の生年月日は範囲外として知らせる', async ({ page }) => {
+  await freshStart(page);
+  await next(page);
+  await fill(page, '会社名 (給与の支払者の名称)', '株式会社テスト');
+  await next(page);
+  await expect(heading(page, 'あなた')).toBeVisible();
+  await fill(page, '生年月日', '2030-01-01');
+  await next(page);
+  await expect(page.getByText(/あなたの生年月日が範囲外です/)).toBeVisible();
+});

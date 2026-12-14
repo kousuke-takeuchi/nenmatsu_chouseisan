@@ -7,6 +7,7 @@ import StepMenu from './StepMenu.vue';
 import SummaryPanel from './SummaryPanel.vue';
 import StepNav from './StepNav.vue';
 import { STEP_COMPONENTS } from '../steps';
+import { FORM_SOURCES } from '../../forms/sources';
 
 const step = computed(() => STEPS.find((s) => s.id === store.current)!);
 const steps = computed(() => visibleSteps(store.answers, summary.value));
@@ -106,7 +107,13 @@ function onReset() {
 
       <footer class="footer footer-center bg-base-100 text-base-content/70 p-4 pb-24 lg:pb-4 mt-auto text-xs">
         <aside class="space-y-1">
-          <p>出典：国税庁ホームページ (https://www.nta.go.jp/) の様式を加工して作成。本アプリは国税庁が作成したものではありません。</p>
+          <p>出典 (様式):</p>
+          <ul class="space-y-1">
+            <li v-for="src in FORM_SOURCES" :key="src.url" class="break-all">
+              「{{ src.title }}」(国税庁) (<a :href="src.url" class="link" target="_blank" rel="noopener">{{ src.url }}</a>) を加工して作成
+            </li>
+          </ul>
+          <p>本アプリは国税庁が作成したものではありません。</p>
           <p>フォント：IPAex フォント (IPA フォントライセンス v1.0)</p>
         </aside>
       </footer>
