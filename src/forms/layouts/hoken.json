@@ -1,7 +1,7 @@
 {
   "template": "templates/2026bun_04.pdf",
   "footnote": {
-    "text": "「令和8年分 給与所得者の保険料控除申告書」(国税庁) (https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_04.pdf) を加工して作成",
+    "lines": ["「令和8年分 給与所得者の保険料控除申告書」(国税庁) (https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_04.pdf) を加工して作成"],
     "x": 57,
     "y": 584,
     "size": 5

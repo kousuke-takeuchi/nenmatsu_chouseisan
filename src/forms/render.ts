@@ -27,7 +27,11 @@ function drawField(page: PDFPage, font: PDFFont, box: FieldBox, value: string): 
 function drawFootnote(page: PDFPage, font: PDFFont, layout: Layout): void {
   const f = layout.footnote;
   if (!f) return;
-  page.drawText(f.text, { x: f.x ?? 20, y: f.y ?? 8, size: f.size ?? 6, font, color: rgb(0.3, 0.3, 0.3) });
+  const size = f.size ?? 6;
+  const leading = f.leading ?? size + 1.5;
+  f.lines.forEach((line, i) => {
+    page.drawText(line, { x: f.x ?? 20, y: (f.y ?? 8) - i * leading, size, font, color: rgb(0.3, 0.3, 0.3) });
+  });
 }
 
 function proofSheet(layout: Layout): Sheet {

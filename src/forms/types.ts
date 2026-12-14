@@ -15,14 +15,16 @@ export interface FieldBox {
 
 /** 出力 PDF の全ページの欄外に入れる、出典と加工の旨の注記 */
 export interface Footnote {
-  /** 例: 「令和8年分 保険料控除申告書」(国税庁) (URL) を加工して作成 */
-  text: string;
+  /** 上から順に描く行。例: 「令和8年分 保険料控除申告書」(国税庁) (URL) を加工して作成 */
+  lines: string[];
   /** 左端 (pt)。省略時 20 */
   x?: number;
-  /** 基線 (pt)。省略時 8 */
+  /** 1 行目の基線 (pt)。2 行目以降は行送りの分だけ下へずらす。省略時 8 */
   y?: number;
   /** 文字の大きさ (pt)。省略時 6 */
   size?: number;
+  /** 行送り (pt)。省略時は文字の大きさ + 1.5 */
+  leading?: number;
 }
 
 export interface Layout {

@@ -41,7 +41,7 @@ describe('renderForms', () => {
   });
   it('注記を指定すると全ページに描く (指定なしより大きくなる)', async () => {
     const plain = await renderForms([{ formId: 'hoken', layout, sheets: [{}] }], nodeLoadAsset);
-    const noted: Layout = { ...layout, footnote: { text: '国税庁の様式 (https://example.invalid/) を加工して作成' } };
+    const noted: Layout = { ...layout, footnote: { lines: ['国税庁の様式 (https://example.invalid/) を加工して作成'] } };
     const bytes = await renderForms([{ formId: 'hoken', layout: noted, sheets: [{}] }], nodeLoadAsset);
     expect(bytes.length).toBeGreaterThan(plain.length);
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(2);
@@ -55,12 +55,18 @@ describe('renderForms', () => {
     const onPage: Layout = {
       template: 'templates/2026bun_04.pdf',
       fields: { name: { page: 0, x: 100, y: 500, w: 120, size: 9 } },
-      footnote: { text: '国税庁の様式 (https://example.invalid/) を加工して作成' },
+      footnote: { lines: ['国税庁の様式 (https://example.invalid/) を加工して作成'] },
     };
     const bytes = await renderForms([{ formId: 'kiso', layout: onPage, sheets: [{ name: '山田 花子' }] }], nodeLoadAsset);
     const text = await pageText(bytes, 1);
     expect(text).toContain('山田 花子');
     expect(text).toContain('国税庁の様式');
     expect(text).toContain('の金額の合計額');
+  });
+  it('注記は複数行を描ける', async () => {
+    const noted: Layout = { ...layout, footnote: { lines: ['一行目の注記', '二行目の注記'], x: 30, y: 580, size: 5 } };
+    const text = await pageText(await renderForms([{ formId: 'hoken', layout: noted, sheets: [{}] }], nodeLoadAsset), 1);
+    expect(text).toContain('一行目の注記');
+    expect(text).toContain('二行目の注記');
   });
 });
