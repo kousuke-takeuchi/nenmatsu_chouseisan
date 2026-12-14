@@ -154,9 +154,10 @@ function partC(sheet: Sheet, L: Layout, a: Answers, s: Summary, rows: Row[]): vo
   if (cs) put(sheet, L, 'c.cohabSpecial.dependents', cs);
   for (const { r } of deps) if (r.disability !== 'none') detail.push(`${r.relationLabel} ${DISABILITY_LABEL[r.disability]}`);
   if (detail.length > 0) put(sheet, L, 'c.disabled', '✓');
-  if (a.self.widowStatus === 'widow') put(sheet, L, 'c.widow', '✓');
-  if (a.self.widowStatus === 'singleParent') put(sheet, L, 'c.singleParent', '✓');
-  if (a.self.workingStudent) {
+  // 印は本人の選択ではなく計算の結果で付ける。所得要件を満たさず控除が 0 円なら申告しない
+  if (s.selfPersonal.widow > 0) put(sheet, L, 'c.widow', '✓');
+  if (s.selfPersonal.singleParent > 0) put(sheet, L, 'c.singleParent', '✓');
+  if (s.selfPersonal.workingStudent > 0) {
     put(sheet, L, 'c.student', '✓');
     detail.push('本人 勤労学生');
   }

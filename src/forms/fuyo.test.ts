@@ -93,13 +93,50 @@ describe('fuyoSheets 2026', () => {
     const [sheet] = fuyoSheets(a, summarize(a), 2026);
     expect(sheet).toMatchObject({ 'c.disabled': '✓', 'c.disabled.self': '✓', 'c.cohabSpecial.dependents': '1', 'c.detail': '本人 障害者、長男 特別障害者' });
   });
-  it('寡婦・ひとり親・勤労学生はチェック', () => {
+  it('寡婦・ひとり親・勤労学生は控除が受けられるときにチェック', () => {
     const a = fx.single();
+    a.income.salaryRevenue = 1_500_000; // 給与所得 85万円: 勤労学生の 89万円以下
     a.self.widowStatus = 'singleParent';
     a.self.workingStudent = true;
-    const [sheet] = fuyoSheets(a, summarize(a), 2026);
-    expect(sheet).toMatchObject({ 'c.singleParent': '✓', 'c.student': '✓' });
+    const s = summarize(a);
+    expect(s.selfPersonal.singleParent).toBeGreaterThan(0);
+    expect(s.selfPersonal.workingStudent).toBeGreaterThan(0);
+    const [sheet] = fuyoSheets(a, s, 2026);
+    expect(sheet).toMatchObject({ 'c.singleParent': '✓', 'c.student': '✓', 'c.detail': '本人 勤労学生' });
     expect(sheet!['c.disabled']).toBeUndefined();
+  });
+  it('寡婦も控除が受けられるときにチェック', () => {
+    const a = fx.single();
+    a.self.widowStatus = 'widow';
+    const [sheet] = fuyoSheets(a, summarize(a), 2026);
+    expect(sheet).toMatchObject({ 'c.widow': '✓' });
+  });
+  it('所得要件を超えると寡婦・ひとり親・勤労学生の印を付けない (計算と揃える)', () => {
+    for (const year of [2026, 2027] as const) {
+      const a = fx.single();
+      a.income.salaryRevenue = 9_000_000; // 合計所得 500万円超・89万円超
+      a.self.workingStudent = true;
+      for (const status of ['widow', 'singleParent'] as const) {
+        a.self.widowStatus = status;
+        const s = summarize(a);
+        expect(s.selfPersonal.widow + s.selfPersonal.singleParent + s.selfPersonal.workingStudent).toBe(0);
+        const [sheet] = fuyoSheets(a, s, year);
+        expect(sheet!['c.widow']).toBeUndefined();
+        expect(sheet!['c.singleParent']).toBeUndefined();
+        expect(sheet!['c.student']).toBeUndefined();
+        expect(sheet!['c.detail'] ?? '').not.toContain('勤労学生');
+      }
+    }
+  });
+  it('勤労学生は給与以外の所得が 10万円を超えると印を付けない', () => {
+    const a = fx.single();
+    a.income.salaryRevenue = 1_000_000;
+    a.income.otherIncome = 100_001;
+    a.self.workingStudent = true;
+    const s = summarize(a);
+    expect(s.selfPersonal.workingStudent).toBe(0);
+    const [sheet] = fuyoSheets(a, s, 2026);
+    expect(sheet!['c.student']).toBeUndefined();
   });
   it('マイナンバーを入れない設定なら個人番号を書かない', () => {
     const a = fx.family();
