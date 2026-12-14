@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { put, putYen, putDate, capacity, chunk } from './fill';
+import { put, putYen, putTotalIncome, putDate, capacity, chunk } from './fill';
 import type { Layout, Sheet } from './types';
 
 const box = { page: 0, x: 0, y: 0, w: 100, size: 8 };
@@ -26,6 +26,13 @@ describe('fill', () => {
     const s2: Sheet = {};
     putYen(s2, layout, 'amount', 0);
     expect(s2).toEqual({});
+  });
+  it('putTotalIncome は合計所得の見積額の欄で、0 円でも「0」と書く', () => {
+    const s: Sheet = {};
+    putTotalIncome(s, layout, 'amount', 0);
+    expect(s).toEqual({ amount: '0' });
+    putTotalIncome(s, layout, 'amount', 610_000);
+    expect(s.amount).toBe('610,000');
   });
   it('putDate は元号に ○、年月日を分けて入れる', () => {
     const s: Sheet = {};

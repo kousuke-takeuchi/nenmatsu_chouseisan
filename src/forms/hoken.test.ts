@@ -63,6 +63,7 @@ describe('hokenSheets', () => {
       'life.u23.kana': 'ヤマダ イチロウ',
       'life.u23.name': '山田 一郎',
       'life.u23.relation': '長男',
+      'life.u23.total': '0', // 所得 0 円の人も欄に載るなら「0」と書く
       'life.u23.birth.era.H': '○',
       'life.u23.birth.y': '21',
       'life.u23.birth.m': '4',

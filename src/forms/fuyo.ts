@@ -1,6 +1,6 @@
 import layout2026 from './layouts/fuyo2026.json';
 import layout2027 from './layouts/fuyo2027.json';
-import { capacity, put, putDate, putYen } from './fill';
+import { capacity, put, putDate, putTotalIncome } from './fill';
 import { classifyRelative, type RelativeResult } from '../domain/relatives';
 import type { Layout, Sheet } from './types';
 import type { Answers, Disability, Relative } from '../domain/types';
@@ -92,7 +92,7 @@ function spouseA(sheet: Sheet, L: Layout, a: Answers, s: Summary): void {
   put(sheet, L, 'a.name', sp.name);
   if (a.options.includeMyNumber) put(sheet, L, 'a.myNumber', sp.myNumber);
   putDate(sheet, L, 'a.birth', sp.birthDate);
-  putYen(sheet, L, 'a.total', s.spouse.total);
+  putTotalIncome(sheet, L, 'a.total', s.spouse.total);
   if (sp.nonResident) put(sheet, L, 'a.nonResident', '○');
   if (!sp.cohabiting) put(sheet, L, 'a.address', sp.address);
 }
@@ -107,7 +107,7 @@ function bRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: string, w
   if (res.cls === 'rojin') put(sheet, L, `${p}.elderly.other`, '✓');
   if (res.cls === 'tokutei') put(sheet, L, `${p}.tokutei`, '✓');
   if (res.cls === 'tokuteiShinzoku') put(sheet, L, `${p}.tokuteiShinzoku`, '✓');
-  putYen(sheet, L, `${p}.total`, res.total);
+  putTotalIncome(sheet, L, `${p}.total`, res.total);
   // 非居住者: 年齢で決まる項目だけ印を付ける。30歳以上70歳未満の「留学」「障害者」「38万円以上の支払」は入力が無いので手書き
   const age = res.age ?? 0;
   if (r.nonResident && (res.cls === 'tokuteiShinzoku' || age < NON_RESIDENT_YOUNG || age >= NON_RESIDENT_OLD)) {
@@ -125,7 +125,7 @@ function juminRow(sheet: Sheet, L: Layout, a: Answers, { r, res }: Row, p: strin
   putDate(sheet, L, `${p}.birth`, r.birthDate);
   if (!r.cohabiting) put(sheet, L, `${p}.address`, r.address);
   if (r.nonResident) put(sheet, L, `${p}.nonResident`, '○');
-  putYen(sheet, L, `${p}.total`, res.total);
+  putTotalIncome(sheet, L, `${p}.total`, res.total);
   if (withChange) put(sheet, L, `${p}.change`, r.changeNote);
 }
 

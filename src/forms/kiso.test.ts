@@ -25,6 +25,23 @@ describe('kisoSheets', () => {
     expect(sheet).toMatchObject({ 'basic.total': '7,450,000', 'basic.check.2': '✓', 'basic.amount': '620,000' });
     expect(sheet!['adj.fact']).toBeUndefined();
   });
+  it('合計所得 0 円の該当者・配偶者・本人は「0」と書く', () => {
+    const a = fx.highIncome();
+    a.spouse.income = { salaryRevenue: 0, otherIncome: 0 };
+    const [sheet] = kisoSheets(a, summarize(a));
+    expect(sheet).toMatchObject({ 'adj.name': '山田 一郎', 'adj.total': '0', 'spouse.total': '0' });
+    const b = fx.single();
+    b.income.salaryRevenue = 500_000;
+    const [s2] = kisoSheets(b, summarize(b));
+    expect(s2!['basic.total']).toBe('0');
+  });
+  it('載らない人の所得欄は空のまま', () => {
+    const a = fx.single();
+    const [sheet] = kisoSheets(a, summarize(a));
+    expect(sheet!['adj.total']).toBeUndefined();
+    expect(sheet!['spouse.total']).toBeUndefined();
+    expect(sheet!['tokutei.0.total']).toBeUndefined();
+  });
   it('本人が特別障害者なら要件と★欄だけ', () => {
     const a = fx.highIncome();
     a.self.disability = 'special';

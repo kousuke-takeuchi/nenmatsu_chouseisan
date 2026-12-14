@@ -1,5 +1,5 @@
 import layoutJson from './layouts/hoken.json';
-import { capacity, put, putDate, putYen } from './fill';
+import { capacity, put, putDate, putTotalIncome, putYen } from './fill';
 import { toWareki } from '../domain/age';
 import { formulaOldLongTerm } from '../domain/insurance';
 import { DEPENDENT_CLASSES } from '../domain/relatives';
@@ -106,7 +106,7 @@ function lifeTotals(sheet: Sheet, a: Answers, s: Summary): void {
   if (a.options.includeMyNumber) put(sheet, L, 'life.u23.myNumber', r.myNumber);
   put(sheet, L, 'life.u23.relation', r.relationLabel);
   putDate(sheet, L, 'life.u23.birth', r.birthDate);
-  putYen(sheet, L, 'life.u23.total', s.relatives[i]!.total);
+  putTotalIncome(sheet, L, 'life.u23.total', s.relatives[i]!.total);
   if (!r.cohabiting) put(sheet, L, 'life.u23.address', r.address);
 }
 

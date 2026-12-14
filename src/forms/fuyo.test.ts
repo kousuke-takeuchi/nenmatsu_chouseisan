@@ -23,6 +23,14 @@ describe('fuyoSheets 2026', () => {
     expect(sheet!['b.1.name']).toBeUndefined();
     expect(sheet!['self.spouse.no']).toBeUndefined();
   });
+  it('合計所得 0 円の配偶者・扶養親族・16歳未満は「0」と書き、載らない行は空', () => {
+    const a = fx.family();
+    a.spouse.income = { salaryRevenue: 0, otherIncome: 0 };
+    const [sheet] = fuyoSheets(a, summarize(a), 2026);
+    expect(sheet).toMatchObject({ 'a.total': '0', 'b.0.total': '0', 'jumin.0.total': '0' });
+    expect(sheet!['b.1.total']).toBeUndefined();
+    expect(sheet!['jumin.1.total']).toBeUndefined();
+  });
   it('配偶者の所得が 95万円を超えると A 欄に書かない', () => {
     const a = fx.family();
     a.spouse.income.salaryRevenue = 2_000_000;

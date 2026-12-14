@@ -12,6 +12,14 @@ export function putYen(sheet: Sheet, layout: Layout, key: string, n: number): vo
 }
 
 /**
+ * 合計所得の見積額の欄。その人が欄に載るときに呼び、0 円でも「0」と書く
+ * (空欄だと書き忘れと区別できないため)。人が載らない欄では呼ばない
+ */
+export function putTotalIncome(sheet: Sheet, layout: Layout, key: string, n: number): void {
+  put(sheet, layout, key, n.toLocaleString('ja-JP'));
+}
+
+/**
  * 日付を元号の印と年・月・日に分けて書く。様式に無い元号 (例: 配偶者欄に令和) の日付は、
  * PDF の作成を止めないよう元号の印だけ省き、年月日の数字は書く。入力の範囲は flow の検査ではじく
  */

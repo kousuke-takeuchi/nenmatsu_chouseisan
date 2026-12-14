@@ -43,6 +43,7 @@ exports[`kisoSheets > highIncome の欄の値 (スナップショット) 1`] = `
     "adj.kana": "ヤマダ イチロウ",
     "adj.name": "山田 一郎",
     "adj.relation": "長男",
+    "adj.total": "0",
     "basic.amount": "620,000",
     "basic.check.2": "✓",
     "basic.kubun1": "A",

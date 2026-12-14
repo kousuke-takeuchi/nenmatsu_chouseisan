@@ -1,5 +1,5 @@
 import layoutJson from './layouts/kiso.json';
-import { capacity, chunk, put, putDate, putYen } from './fill';
+import { capacity, chunk, put, putDate, putTotalIncome, putYen } from './fill';
 import { salaryIncome } from '../domain/income';
 import type { Layout, Sheet } from './types';
 import type { Answers } from '../domain/types';
@@ -28,7 +28,7 @@ function basic(sheet: Sheet, a: Answers, s: Summary): void {
   putYen(sheet, L, 'basic.salaryRevenue', a.income.salaryRevenue);
   putYen(sheet, L, 'basic.salaryIncome', s.self.salaryIncome - s.self.adjustment);
   putYen(sheet, L, 'basic.otherIncome', a.income.otherIncome);
-  putYen(sheet, L, 'basic.total', s.self.total);
+  putTotalIncome(sheet, L, 'basic.total', s.self.total);
   const row = BASIC_ROWS.findIndex((upTo) => s.self.total <= upTo);
   if (row >= 0) put(sheet, L, `basic.check.${row}`, '✓');
   put(sheet, L, 'basic.kubun1', s.self.kubun1 ?? '');
@@ -49,7 +49,7 @@ function spouse(sheet: Sheet, a: Answers, s: Summary): void {
   putYen(sheet, L, 'spouse.salaryRevenue', sp.income.salaryRevenue);
   putYen(sheet, L, 'spouse.salaryIncome', salaryIncome(sp.income.salaryRevenue));
   putYen(sheet, L, 'spouse.otherIncome', sp.income.otherIncome);
-  putYen(sheet, L, 'spouse.total', r.total);
+  putTotalIncome(sheet, L, 'spouse.total', r.total);
   put(sheet, L, `spouse.kubun2.${KUBUN2_ROW[r.kubun2]}`, '✓');
   put(sheet, L, 'spouse.kubun2', r.kubun2);
   putYen(sheet, L, r.kind === 'deduction' ? 'spouse.deduction' : 'spouse.special', r.amount);
@@ -79,7 +79,7 @@ function adjustment(sheet: Sheet, a: Answers, s: Summary): void {
   put(sheet, L, 'adj.relation', person.relationLabel);
   putDate(sheet, L, 'adj.birth', person.birthDate);
   if (!person.cohabiting) put(sheet, L, 'adj.address', person.address);
-  putYen(sheet, L, 'adj.total', total);
+  putTotalIncome(sheet, L, 'adj.total', total);
 }
 
 export function kisoSheets(a: Answers, s: Summary): Sheet[] {
@@ -102,7 +102,7 @@ export function kisoSheets(a: Answers, s: Summary): Sheet[] {
       putDate(sheet, L, `${p}.birth`, r.birthDate);
       if (!r.cohabiting) put(sheet, L, `${p}.address`, r.address);
       if (r.nonResident) put(sheet, L, `${p}.nonResident`, '○');
-      putYen(sheet, L, `${p}.total`, res.total);
+      putTotalIncome(sheet, L, `${p}.total`, res.total);
       putYen(sheet, L, `${p}.amount`, res.tokuteiShinzokuDeduction);
     });
     return sheet;
