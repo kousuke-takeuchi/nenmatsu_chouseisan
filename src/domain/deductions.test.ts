@@ -85,4 +85,75 @@ describe('summarize', () => {
     a.relatives.push({ ...newRelative(), name: '三郎', birthDate: '2026-05-01', changeNote: '令和8年5月1日 出生' });
     expect(summarize(a).suggestFuyoR8).toBe(true);
   });
+
+  describe('所得金額調整控除の理由', () => {
+    it('本人が特別障害者', () => {
+      const a = base();
+      a.income.salaryRevenue = 9_000_000;
+      a.self.disability = 'special';
+      expect(summarize(a).adjustment).toEqual({ eligible: true, reason: 'selfSpecial', relativeId: null });
+    });
+    it('同一生計配偶者が特別障害者', () => {
+      const a = base();
+      a.income.salaryRevenue = 9_000_000;
+      a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10', disability: 'special' };
+      expect(summarize(a).adjustment).toEqual({ eligible: true, reason: 'spouseSpecial', relativeId: null });
+    });
+    it('扶養親族が特別障害者', () => {
+      const a = base();
+      a.income.salaryRevenue = 9_000_000;
+      a.relatives.push({ ...newRelative(), name: '母', relationKind: 'parent', birthDate: '1960-01-10', disability: 'special' });
+      expect(summarize(a).adjustment).toEqual({ eligible: true, reason: 'dependentSpecial', relativeId: a.relatives[0]!.id });
+    });
+    it('給与収入 850万円ちょうどは対象外、8,500,001円は対象', () => {
+      const a = base();
+      a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2016-04-01' });
+      a.income.salaryRevenue = 8_500_000;
+      expect(summarize(a).adjustment.eligible).toBe(false);
+      expect(summarize(a).self.adjustment).toBe(0);
+      a.income.salaryRevenue = 8_500_001;
+      expect(summarize(a).adjustment).toMatchObject({ eligible: true, reason: 'under23' });
+    });
+  });
+
+  describe('警告', () => {
+    it('合計所得が 500万円を超えると寡婦控除・ひとり親控除の警告', () => {
+      const a = base();
+      a.income.salaryRevenue = 8_000_000;
+      a.self.widowStatus = 'widow';
+      const s = summarize(a);
+      expect(s.selfPersonal.widow).toBe(0);
+      expect(s.warnings.some((w) => w.includes('寡婦控除'))).toBe(true);
+    });
+    it('勤労学生控除の要件を外れると警告', () => {
+      const a = base();
+      a.self.workingStudent = true;
+      const s = summarize(a);
+      expect(s.selfPersonal.workingStudent).toBe(0);
+      expect(s.warnings.some((w) => w.includes('勤労学生控除'))).toBe(true);
+    });
+    it('国外に住む 30〜69歳の扶養親族には確認の警告', () => {
+      const a = base();
+      a.relatives.push({ ...newRelative(), name: '兄', relationKind: 'sibling', birthDate: '1985-01-10', nonResident: true });
+      expect(summarize(a).warnings.some((w) => w.includes('国外に住む兄さん'))).toBe(true);
+    });
+    it('同じ人を配偶者と扶養親族の両方に入れていれば警告 (氏名と生年月日が一致)', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, name: '山田 太郎', birthDate: '1984-01-10' };
+      a.relatives.push({ ...newRelative(), name: '山田 太郎', relationKind: 'other', birthDate: '1984-01-10' });
+      expect(summarize(a).warnings.some((w) => w.includes('配偶者と扶養親族の両方'))).toBe(true);
+    });
+    it('続柄が配偶者の親族がいれば警告', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, name: '山田 太郎', birthDate: '1984-01-10' };
+      a.relatives.push({ ...newRelative(), name: '太郎', relationKind: 'other', relationLabel: '配偶者' });
+      expect(summarize(a).warnings.some((w) => w.includes('配偶者と扶養親族の両方'))).toBe(true);
+    });
+    it('別人なら警告しない', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, name: '山田 太郎', birthDate: '1984-01-10' };
+      a.relatives.push({ ...newRelative(), name: '一郎', birthDate: '2009-04-01' });
+      expect(summarize(a).warnings.some((w) => w.includes('配偶者と扶養親族の両方'))).toBe(false);
+    });
+  });
 });

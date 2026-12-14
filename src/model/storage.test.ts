@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { emptyAnswers, newRelative } from './answers';
+import { summarize } from '../domain/deductions';
 import { parseAnswers, loadAnswers, saveAnswers, exportAnswers, STORAGE_KEY } from './storage';
 
 function memoryStorage() {
@@ -40,6 +41,25 @@ describe('storage', () => {
     expect(parseAnswers(JSON.stringify({ schemaVersion: 2, taxYear: 2026 })).ok).toBe(false);
     expect(parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2025 })).ok).toBe(false);
     expect(parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2026, relatives: {} })).ok).toBe(false);
+  });
+  it('欠けた一覧の要素は既定値で補われ、集計が落ちない', () => {
+    const r = parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2026, relatives: [{ id: 'x', name: 'a' }] }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.answers.relatives[0]).toMatchObject({ id: 'x', name: 'a', birthDate: '', income: { salaryRevenue: 0, otherIncome: 0 } });
+    expect(() => summarize(r.answers)).not.toThrow();
+  });
+  it('一覧の要素がオブジェクトでなければ拒否し、日本語で理由を示す', () => {
+    const r = parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2026, relatives: [null] }));
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.error).toContain('親族の一覧');
+    expect(parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2026, lifePolicies: [3] })).ok).toBe(false);
+  });
+  it('型の違う値は既定値に置き換える', () => {
+    const r = parseAnswers(JSON.stringify({ schemaVersion: 1, taxYear: 2026, self: { name: 123, workingStudent: 'yes' }, options: { submitFuyoR8: true } }));
+    expect(r.ok && r.answers.self.name).toBe('');
+    expect(r.ok && r.answers.self.workingStudent).toBe(false);
+    expect(r.ok && r.answers.options.submitFuyoR8).toBe(true);
   });
   it('newRelative は毎回違う id', () => {
     expect(newRelative().id).not.toBe(newRelative().id);

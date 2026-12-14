@@ -93,6 +93,16 @@ export function summarize(a: Answers): Summary {
     warnings.push('同じ子どもを夫婦の両方で扶養に入れることはできません。配偶者の勤務先で扶養に入れていないか確認してください。');
   }
 
+  if (a.spouse.exists) {
+    const spouseName = a.spouse.name.trim();
+    const dup = a.relatives.some(
+      (r) =>
+        /配偶者|^(妻|夫)$/.test(r.relationLabel.trim()) ||
+        (spouseName !== '' && a.spouse.birthDate !== '' && r.name.trim() === spouseName && r.birthDate === a.spouse.birthDate),
+    );
+    if (dup) warnings.push('同じ人を配偶者と扶養親族の両方に入れていないか確認してください。配偶者は扶養親族には入れられません。');
+  }
+
   const outOfScope: string[] = [];
   if (a.income.salaryRevenue > R8.yearEndAdjustmentRevenueLimit) {
     outOfScope.push('給与の収入が 2,000万円を超えるため、年末調整の対象外です。確定申告をしてください。');
