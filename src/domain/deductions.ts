@@ -92,7 +92,7 @@ export function summarize(a: Answers): Summary {
     }
   });
   const notices: string[] = [];
-  if (a.spouse.exists && a.relatives.some((r) => r.relationKind === 'child')) {
+  if (a.spouse.exists && a.relatives.some((r, i) => r.relationKind === 'child' && relatives[i]!.cls !== 'excluded')) {
     notices.push('同じ子どもを夫婦の両方で扶養に入れることはできません。配偶者の勤務先で扶養に入れていないか確認してください。');
   }
 

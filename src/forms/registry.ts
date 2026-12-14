@@ -69,7 +69,10 @@ export const browserLoadAsset: LoadAsset = async (path) => {
   return new Uint8Array(await res.arrayBuffer());
 };
 
-export function attachments(a: Answers): string[] {
+/** 扶養控除等申告書の A〜C 欄に載る (16 歳以上の扶養親族・特定親族) 区分 */
+const LISTED_RELATIVE_CLASSES = ['ippan', 'tokutei', 'rojin', 'dokyoRoshin', 'tokuteiShinzoku'];
+
+export function attachments(a: Answers, s: Summary): string[] {
   const out: string[] = [];
   for (const p of a.lifePolicies) {
     if (p.paid <= 0) continue;
@@ -85,8 +88,13 @@ export function attachments(a: Answers): string[] {
   if (sb.dcCorporate > 0) out.push('企業型確定拠出年金の掛金払込証明書');
   if (sb.ideco > 0) out.push('個人型確定拠出年金 (iDeCo) の小規模企業共済等掛金払込証明書');
   if (sb.disabilityMutual > 0) out.push('心身障害者扶養共済の掛金払込証明書');
-  // 国外居住親族 (国外に住む配偶者を含む) の控除には、親族関係書類と送金関係書類が要る
-  if (a.relatives.some((r) => r.nonResident) || (a.spouse.exists && a.spouse.nonResident)) {
+  // 国外居住親族の親族関係書類・送金関係書類は、A〜C 欄に載る (控除の対象になる) 非居住者がいるときだけ要る
+  const spouseListed = a.spouse.exists && a.spouse.nonResident && s.spouse !== null && (s.spouse.kind !== null || s.spouse.disabilityDeduction > 0);
+  const relativeListed = a.relatives.some((r, i) => {
+    const res = s.relatives[i]!;
+    return r.nonResident && (LISTED_RELATIVE_CLASSES.includes(res.cls) || res.disabilityDeduction > 0);
+  });
+  if (spouseListed || relativeListed) {
     out.push('親族関係書類', '送金関係書類 (38万円以上の送金をした場合など)');
   }
   return out;
@@ -106,7 +114,9 @@ export function handwritingNotes(a: Answers, s: Summary): string[] {
   // 配偶者控除等申告書 (と扶養控除等申告書の A 欄) に載る国外の配偶者
   if (a.spouse.exists && a.spouse.nonResident && s.spouse?.kind) out.push(livelihood(a.spouse.name || '配偶者'));
   a.relatives.forEach((r, i) => {
-    if (r.nonResident && s.relatives[i]!.cls === 'tokuteiShinzoku') out.push(livelihood(r.name || '親族'));
+    // 特定親族 (C 欄ではなく特定親族の欄) と、B 欄に載る 16 歳以上の扶養親族 (裏面 ⑻)
+    const cls = s.relatives[i]!.cls;
+    if (r.nonResident && (cls === 'tokuteiShinzoku' || (DEPENDENT_CLASSES.includes(cls) && cls !== 'nensho'))) out.push(livelihood(r.name || '親族'));
   });
 
   const disabled =

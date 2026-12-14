@@ -16,6 +16,7 @@ const stepErrors = computed(() =>
     .filter((x) => x.errors.length > 0),
 );
 const DRAFT_NOTE = '未入力の項目があります。下書きとして作成します';
+const certificates = computed(() => attachments(store.answers, summary.value));
 const notes = computed(() => handwritingNotes(store.answers, summary.value));
 const busy = ref(false);
 const error = ref('');
@@ -100,8 +101,8 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
     <iframe v-if="previewUrl" :src="previewUrl" class="hidden lg:block w-full h-[80vh] border border-base-300" title="プレビュー"></iframe>
 
     <h2 class="font-semibold">一緒に出す証明書</h2>
-    <ul v-if="attachments(store.answers).length" class="list-disc pl-5">
-      <li v-for="x in attachments(store.answers)" :key="x">{{ x }}</li>
+    <ul v-if="certificates.length" class="list-disc pl-5">
+      <li v-for="x in certificates" :key="x">{{ x }}</li>
     </ul>
     <p v-else class="opacity-70">ありません。</p>
 

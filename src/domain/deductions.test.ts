@@ -117,6 +117,20 @@ describe('summarize', () => {
       expect(s.notices.some((x) => x.includes(twice))).toBe(true);
       expect(s.warnings.some((x) => x.includes(twice))).toBe(false);
     });
+    it('子が 16 歳未満 (年少扶養親族) でも出す', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10' };
+      a.relatives.push({ ...child(), birthDate: '2024-04-01' });
+      expect(summarize(a).relatives[0]!.cls).toBe('nensho');
+      expect(summarize(a).notices.some((x) => x.includes(twice))).toBe(true);
+    });
+    it('子が所得が多くて扶養の対象外なら出さない', () => {
+      const a = base();
+      a.spouse = { ...a.spouse, exists: true, birthDate: '1985-01-10' };
+      a.relatives.push({ ...child(), birthDate: '2000-04-01', income: { salaryRevenue: 3_000_000, otherIncome: 0 } });
+      expect(summarize(a).relatives[0]!.cls).toBe('excluded');
+      expect(summarize(a).notices).toEqual([]);
+    });
     it('配偶者がいなければ出さない', () => {
       const a = base();
       a.relatives.push(child());
