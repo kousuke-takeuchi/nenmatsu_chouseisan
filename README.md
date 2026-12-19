@@ -26,6 +26,19 @@ https://kousuke-takeuchi.github.io/nenmatsu_chouseisan/
 - 様式の座標合わせ: `node tools/dump-text.mjs <pdf>` と `npx tsx tools/layout-proof.ts <layout名>`
 - 設計: `docs/superpowers/specs/2026-12-11-nenmatsu-chouseisan-design.md`
 
+### Form Studio との比較に使う正解
+
+keisuu-form-studio (非公開) は、この年末調整さんの様式と計算を定義データに移し替え、同じ答えから同じ結果が出るかを確かめている。そのための正解をここから出す。
+
+```bash
+npm run golden               # tools/out/golden に出す
+npm run golden -- <出力先>    # 出力先を変える
+```
+
+- 答えの組は `tools/golden/cases.ts` (値はすべて架空)。組を足したり直したりしたら出し直し、Form Studio の `fixtures/nenmatsu-r8/golden/` を置き換える。
+- 出すもの: `manifest.json` (コミット、様式のページの大きさ)、`cases/` (組ごとの計算した値と、様式ごとの欄の文字)、`layouts/` (欄の位置)、`pdf/` (全部の組の PDF)、`png/` (画像で比べる 5 組と、何も書いていない下地)。
+- 未コミットの変更があると `manifest.json` に `dirty: true` と出る。正解として置くのは `false` のものだけ。
+
 ## 出典とライセンス
 
 - 様式 PDF: 次の国税庁の様式を加工したものです。
