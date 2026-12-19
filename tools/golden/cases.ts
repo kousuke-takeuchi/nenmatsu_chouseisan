@@ -235,6 +235,27 @@ export const CASES: GoldenCase[] = [
   make('hoken-two-sheets', '一般の生命保険が 5 件で、保険料控除申告書が 2 枚になる', (a) => {
     a.lifePolicies = ['A', 'B', 'C', 'D', 'E'].map((id, i) => life(id, { era: i % 2 === 0 ? 'new' : 'old', paid: 10_000 + i * 5_000 }));
   }),
+  make('kubun-c-spouse', '本人の合計所得 955 万円 (区分 C)。配偶者控除は C 列', (a) => {
+    a.income = { salaryRevenue: 11_500_000, otherIncome: 0 };
+    spouse(a);
+  }),
+  make('jan-first-births', '1 月 1 日生まれで年齢が 1 つ上になり、区分が変わる (16 歳、23 歳、70 歳)', (a) => {
+    a.relatives = [
+      rel('c1', '見本 一郎', 'ミホン イチロウ', '長男', '2011-01-01'),
+      rel('c2', '見本 二郎', 'ミホン ジロウ', '二男', '2004-01-01'),
+      rel('p1', '見本 梅', 'ミホン ウメ', '母', '1957-01-01', { relationKind: 'parent' }),
+    ];
+  }),
+  make('income-boundaries', '所得の境ちょうど。本人 900 万円、配偶者 95 万円、親族 62 万円と 123 万円とその 1 円上', (a) => {
+    a.income = { salaryRevenue: 10_950_000, otherIncome: 0 };
+    spouse(a, { income: { salaryRevenue: 0, otherIncome: 950_000 } });
+    a.relatives = [
+      rel('c1', '見本 一郎', 'ミホン イチロウ', '長男', '2009-04-01', { income: { salaryRevenue: 0, otherIncome: 620_000 } }),
+      rel('c2', '見本 二郎', 'ミホン ジロウ', '二男', '2009-05-01', { income: { salaryRevenue: 0, otherIncome: 620_001 } }),
+      rel('c3', '見本 三郎', 'ミホン サブロウ', '三男', '2005-04-01', { income: { salaryRevenue: 0, otherIncome: 1_230_000 } }),
+      rel('c4', '見本 四郎', 'ミホン シロウ', '四男', '2005-05-01', { income: { salaryRevenue: 0, otherIncome: 1_230_001 } }),
+    ];
+  }),
 ];
 
 /** 画像でも比べる組 (答えの組、様式、何枚目か)。Form Studio 側のテストの時間を抑えるため 5 つに絞る */
